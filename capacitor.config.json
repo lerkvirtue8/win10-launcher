@@ -1,0 +1,12 @@
+{
+  "appId": "com.win10.launcher",
+  "appName": "Windows 10 Launcher",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#000000"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

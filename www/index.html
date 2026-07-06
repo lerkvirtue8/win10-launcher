@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Windows 10</title>
+<script>
+window.POE_ADAPTER_CONFIG = {
+    proxyUrl: 'https://vercel-poe-proxy.vercel.app/api/poe-proxy',
+    debug: true
+};
+</script>
+<script src="https://vercel-poe-proxy.vercel.app/poe-adapter.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --accent:#0078d4;
+  --accent-light:#1a86d9;
+  --taskbar-bg:rgba(23,23,23,0.95);
+  --taskbar-height:48px;
+  --start-bg:#1a1a2e;
+  --tile-blue:#0078d4;
+  --tile-green:#107c10;
+  --tile-orange:#ca5010;
+  --tile-red:#e81123;
+  --tile-purple:#881798;
+  --tile-teal:#008272;
+  --win-bg:#f3f3f3;
+  --win-header:#ffffff;
+  --win-header-text:#000;
+  --win-border:#d1d1d1;
+  --win-active-header:var(--accent);
+  --text-primary:#fff;
+  --text-secondary:rgba(255,255,255,0.7);
+  --desktop-icon-text:#fff;
+  --ctx-bg:#2b2b2b;
+  --ctx-hover:#3d3d3d;
+  --ctx-text:#fff;
+  --ctx-border:#404040;
+  --action-bg:rgba(23,23,23,0.97);
+  --notification-bg:#2d2d2d;
+  --search-bg:rgba(30,30,30,0.98);
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:#000;user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;
+}
+/* ===== LOCK SCREEN ===== */
+#lockScreen{
+  position:fixed;inset:0;z-index:99999;
+  background:linear-gradient(135deg,#0a1628 0%,#1a2744 30%,#0f3460 60%,#16213e 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  transition:transform 0.5s cubic-bezier(0.4,0,0.2,1),opacity 0.4s ease;
+  cursor:pointer;
+}
+#lockScreen.dismissed{transform:translateY(-100%);opacity:0;pointer-events:none}
+#lockTime{
+  position:absolute;top:15%;left:50%;transform:translateX(-50%);
+  font-size:clamp(60px,15vw,96px);font-weight:300;color:#fff;
+  text-shadow:0 2px 20px rgba(0,0,0,0.3);
+}
+#lockDate{
+  position:absolute;top:calc(15% + clamp(70px,16vw,110px));
+  left:50%;transform:translateX(-50%);
+  font-size:clamp(16px,3vw,22px);font-weight:300;color:rgba(255,255,255,0.85);
+}
+#lockHint{
+  margin-bottom:60px;font-size:14px;color:rgba(255,255,255,0.5);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:0.5}50%{opacity:1}}
+/* ===== DESKTOP ===== */
+#desktop{
+  position:fixed;inset:0;bottom:var(--taskbar-height);
+  background:linear-gradient(135deg,#1e3a5f 0%,#0a1628 40%,#16213e 100%);
+  overflow:hidden;
+}
+#desktopWallpaper{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 120% 80% at 70% 60%,rgba(0,120,212,0.15),transparent),
+    radial-gradient(ellipse 80% 60% at 20% 30%,rgba(136,23,152,0.1),transparent),
+    linear-gradient(135deg,#0a1628 0%,#162447 35%,#1a1a2e 65%,#0f3460 100%);
+  background-size:cover;
+}
+#desktopWallpaper::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cdefs%3E%3CradialGradient id='g' cx='200' cy='200' r='200'%3E%3Cstop offset='0%25' stop-color='%230078d4' stop-opacity='0.05'/%3E%3Cstop offset='100%25' stop-color='transparent'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect fill='%230a1628' width='400' height='400'/%3E%3Ccircle cx='200' cy='200' r='200' fill='url(%23g)'/%3E%3C/svg%3E");
+  opacity:0.3;
+}
+/* Desktop Icons */
+#desktopIcons{
+  position:absolute;top:12px;left:12px;
+  display:flex;flex-direction:column;flex-wrap:wrap;
+  gap:8px;max-height:calc(100% - 24px);
+  align-content:flex-start;
+}
+.desktop-icon{
+  width:80px;height:86px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;
+  border-radius:4px;cursor:pointer;padding:6px 4px;
+  transition:background 0.15s;
+}
+.desktop-icon:hover{background:rgba(255,255,255,0.1)}
+.desktop-icon:active,.desktop-icon.selected{background:rgba(255,255,255,0.15);outline:1px solid rgba(255,255,255,0.2)}
+.desktop-icon i{font-size:32px;color:var(--desktop-icon-text);filter:drop-shadow(0 1px 3px rgba(0,0,0,0.4))}
+.desktop-icon span{
+  font-size:11px;color:var(--desktop-icon-text);text-align:center;
+  text-shadow:0 1px 3px rgba(0,0,0,0.7);line-height:1.2;
+  max-width:76px;word-wrap:break-word;
+}
+/* ===== CONTEXT MENU ===== */
+#contextMenu{
+  position:fixed;z-index:90000;min-width:240px;
+  background:var(--ctx-bg);border:1px solid var(--ctx-border);
+  border-radius:6px;padding:4px 0;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);display:none;
+  backdrop-filter:blur(20px);
+}
+.ctx-item{
+  padding:8px 24px;font-size:13px;color:var(--ctx-text);
+  cursor:pointer;display:flex;align-items:center;gap:12px;
+}
+.ctx-item:hover{background:var(--ctx-hover)}
+.ctx-item i{width:16px;text-align:center;font-size:12px;opacity:0.7}
+.ctx-separator{height:1px;background:var(--ctx-border);margin:4px 0}
+/* ===== TASKBAR ===== */
+#taskbar{
+  position:fixed;bottom:0;left:0;right:0;height:var(--taskbar-height);
+  background:var(--taskbar-bg);backdrop-filter:blur(30px);
+  display:flex;align-items:center;z-index:50000;
+  border-top:1px solid rgba(255,255,255,0.05);
+}
+#startBtn{
+  width:48px;height:100%;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background 0.15s;position:relative;
+}
+#startBtn:hover{background:rgba(255,255,255,0.1)}
+#startBtn.active{background:var(--accent)}
+#startBtn i{font-size:18px;color:#fff}
+#searchBar{
+  height:34px;width:clamp(140px,25vw,280px);
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);
+  border-radius:4px;margin-left:4px;display:flex;align-items:center;
+  padding:0 10px;gap:8px;cursor:pointer;
+}
+#searchBar i{font-size:13px;color:rgba(255,255,255,0.5)}
+#searchBar span{font-size:13px;color:rgba(255,255,255,0.4)}
+#taskbarApps{
+  flex:1;display:flex;align-items:center;padding:0 4px;
+  height:100%;gap:2px;overflow-x:auto;
+}
+.taskbar-app{
+  height:100%;min-width:44px;padding:0 8px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background 0.15s;position:relative;
+}
+.taskbar-app:hover{background:rgba(255,255,255,0.1)}
+.taskbar-app.active{background:rgba(255,255,255,0.08)}
+.taskbar-app.active::after{
+  content:'';position:absolute;bottom:0;left:20%;right:20%;
+  height:3px;background:var(--accent);border-radius:2px 2px 0 0;
+}
+.taskbar-app.minimized::after{
+  content:'';position:absolute;bottom:0;left:30%;right:30%;
+  height:2px;background:rgba(255,255,255,0.4);border-radius:2px 2px 0 0;
+}
+.taskbar-app i{font-size:18px;color:#fff}
+.taskbar-app img{width:20px;height:20px}
+#systemTray{
+  display:flex;align-items:center;height:100%;padding:0 4px;
+}
+.tray-icon{
+  width:36px;height:100%;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background 0.15s;
+}
+.tray-icon:hover{background:rgba(255,255,255,0.1)}
+.tray-icon i{font-size:14px;color:rgba(255,255,255,0.8)}
+#clock{
+  padding:0 12px;height:100%;display:flex;flex-direction:column;
+  align-items:flex-end;justify-content:center;cursor:pointer;
+  transition:background 0.15s;
+}
+#clock:hover{background:rgba(255,255,255,0.1)}
+#clockTime{font-size:12px;color:#fff;line-height:1.3}
+#clockDate{font-size:11px;color:rgba(255,255,255,0.7);line-height:1.3}
+#actionBtn{
+  width:8px;height:100%;cursor:pointer;
+  transition:background 0.15s;display:flex;align-items:center;
+}
+#actionBtn:hover{background:rgba(255,255,255,0.15)}
+/* ===== START MENU (Full Screen) ===== */
+#startMenu{
+  position:fixed;inset:0;bottom:var(--taskbar-height);z-index:40000;
+  background:rgba(0,0,0,0.92);backdrop-filter:blur(40px);
+  display:none;opacity:0;transition:opacity 0.2s ease;
+}
+#startMenu.visible{display:flex;opacity:1}
+#startMenu.animating{display:flex}
+#startMenuInner{
+  width:100%;height:100%;display:flex;
+}
+/* Left rail */
+#startLeftRail{
+  width:58px;background:rgba(0,0,0,0.3);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding-bottom:8px;
+}
+.rail-item{
+  width:58px;height:48px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background 0.15s;
+}
+.rail-item:hover{background:rgba(255,255,255,0.1)}
+.rail-item i{font-size:18px;color:rgba(255,255,255,0.8)}
+/* App list */
+#startAppList{
+  width:280px;padding:20px 0;overflow-y:auto;
+  border-right:1px solid rgba(255,255,255,0.05);
+}
+#startAppList::-webkit-scrollbar{width:3px}
+#startAppList::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:3px}
+.app-list-header{
+  padding:8px 24px;font-size:14px;font-weight:600;color:var(--accent);
+}
+.app-list-item{
+  padding:10px 24px;display:flex;align-items:center;gap:14px;
+  cursor:pointer;transition:background 0.15s;font-size:14px;color:#fff;
+}
+.app-list-item:hover{background:rgba(255,255,255,0.08)}
+.app-list-item i{font-size:18px;width:24px;text-align:center;opacity:0.9}
+/* Tiles area */
+#startTiles{
+  flex:1;padding:30px 40px;overflow-y:auto;
+}
+#startTiles::-webkit-scrollbar{width:4px}
+#startTiles::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:4px}
+.tile-group{margin-bottom:28px}
+.tile-group-name{
+  font-size:13px;font-weight:600;color:rgba(255,255,255,0.6);
+  margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;
+}
+.tile-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,120px);
+  gap:4px;
+}
+.tile{
+  width:120px;height:120px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;transition:transform 0.1s,filter 0.15s;
+  border-radius:2px;position:relative;overflow:hidden;
+}
+.tile:hover{filter:brightness(1.15);transform:scale(1.03)}
+.tile:active{transform:scale(0.97)}
+.tile i{font-size:32px;color:#fff}
+.tile span{font-size:12px;color:#fff;font-weight:400}
+.tile.wide{width:244px;height:120px}
+.tile.wide i{font-size:36px}
+.tile-badge{
+  position:absolute;top:6px;right:6px;
+  background:rgba(0,0,0,0.3);border-radius:10px;
+  padding:2px 6px;font-size:10px;color:#fff;
+}
+/* ===== SEARCH PANEL ===== */
+#searchPanel{
+  position:fixed;bottom:var(--taskbar-height);left:0;
+  width:clamp(400px,40vw,620px);height:500px;
+  max-width:100vw;max-height:calc(100vh - var(--taskbar-height));
+  background:var(--search-bg);backdrop-filter:blur(30px);
+  border:1px solid rgba(255,255,255,0.08);border-bottom:none;
+  border-radius:8px 8px 0 0;z-index:41000;
+  display:none;flex-direction:column;
+  box-shadow:0 -4px 30px rgba(0,0,0,0.4);
+}
+#searchPanel.visible{display:flex}
+#searchInputWrap{
+  padding:16px;border-bottom:1px solid rgba(255,255,255,0.06);
+}
+#searchInput{
+  width:100%;height:40px;background:rgba(255,255,255,0.06);
+  border:2px solid var(--accent);border-radius:4px;
+  padding:0 14px;font-size:16px;color:#fff;
+  font-family:inherit;outline:none;
+}
+#searchInput::placeholder{color:rgba(255,255,255,0.4)}
+#searchResults{
+  flex:1;overflow-y:auto;padding:12px;
+}
+.search-result-item{
+  padding:10px 14px;display:flex;align-items:center;gap:12px;
+  cursor:pointer;border-radius:4px;transition:background 0.15s;
+}
+.search-result-item:hover{background:rgba(255,255,255,0.06)}
+.search-result-item i{font-size:20px;color:var(--accent);width:28px;text-align:center}
+.search-result-item span{font-size:14px;color:#fff}
+/* ===== ACTION CENTER ===== */
+#actionCenter{
+  position:fixed;top:0;right:-380px;bottom:var(--taskbar-height);
+  width:380px;max-width:100vw;z-index:42000;
+  background:var(--action-bg);backdrop-filter:blur(30px);
+  border-left:1px solid rgba(255,255,255,0.06);
+  transition:right 0.3s cubic-bezier(0.4,0,0.2,1);
+  display:flex;flex-direction:column;
+  box-shadow:-4px 0 30px rgba(0,0,0,0.3);
+}
+#actionCenter.visible{right:0}
+#acHeader{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.06)}
+#acHeader h3{font-size:14px;font-weight:600;color:#fff}
+#acNotifications{flex:1;overflow-y:auto;padding:12px}
+.ac-notification{
+  background:var(--notification-bg);border-radius:6px;padding:14px;
+  margin-bottom:8px;cursor:pointer;transition:background 0.15s;
+}
+.ac-notification:hover{background:rgba(60,60,60,0.8)}
+.ac-notification h4{font-size:13px;color:#fff;font-weight:600;margin-bottom:4px}
+.ac-notification p{font-size:12px;color:rgba(255,255,255,0.6);line-height:1.4}
+.ac-notification .ac-time{font-size:11px;color:rgba(255,255,255,0.3);margin-top:6px}
+#acQuickActions{
+  padding:16px;border-top:1px solid rgba(255,255,255,0.06);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+}
+.quick-action{
+  height:56px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;
+  border-radius:4px;cursor:pointer;
+  background:rgba(255,255,255,0.05);transition:background 0.15s;
+}
+.quick-action.active{background:var(--accent)}
+.quick-action:hover{background:rgba(255,255,255,0.1)}
+.quick-action.active:hover{background:var(--accent-light)}
+.quick-action i{font-size:14px;color:#fff}
+.quick-action span{font-size:10px;color:rgba(255,255,255,0.7)}
+#acSliders{
+  padding:12px 16px;border-top:1px solid rgba(255,255,255,0.06);
+}
+.ac-slider-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ac-slider-row i{font-size:14px;color:rgba(255,255,255,0.6);width:20px;text-align:center}
+.ac-slider-row input[type=range]{
+  flex:1;height:4px;-webkit-appearance:none;appearance:none;
+  background:rgba(255,255,255,0.15);border-radius:2px;outline:none;
+}
+.ac-slider-row input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;
+  border-radius:50%;background:var(--accent);cursor:pointer;
+}
+/* ===== WINDOWS ===== */
+.window{
+  position:absolute;min-width:320px;min-height:200px;
+  background:var(--win-bg);border:1px solid var(--win-border);
+  border-radius:8px;overflow:hidden;
+  box-shadow:0 8px 40px rgba(0,0,0,0.35);
+  display:flex;flex-direction:column;
+  transition:box-shadow 0.15s;z-index:100;
+}
+.window.focused{box-shadow:0 12px 50px rgba(0,0,0,0.5);z-index:200}
+.window.maximized{
+  border-radius:0 !important;inset:0 !important;width:100% !important;height:100% !important;
+}
+.window.minimized{display:none !important}
+.window-header{
+  height:32px;background:var(--win-header);
+  display:flex;align-items:center;flex-shrink:0;
+  border-bottom:1px solid rgba(0,0,0,0.05);
+  -webkit-app-region:drag;
+}
+.window.focused .window-header{background:var(--win-active-header)}
+.window.focused .window-title{color:#fff}
+.window.focused .win-btn i{color:#fff}
+.window-icon{margin:0 8px;font-size:14px;color:var(--win-header-text);opacity:0.7}
+.window.focused .window-icon{color:#fff}
+.window-title{
+  flex:1;font-size:12px;color:var(--win-header-text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.win-controls{display:flex;height:100%;-webkit-app-region:no-drag}
+.win-btn{
+  width:46px;height:100%;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background 0.1s;-webkit-app-region:no-drag;
+}
+.win-btn i{font-size:10px;color:var(--win-header-text)}
+.win-btn:hover{background:rgba(0,0,0,0.1)}
+.window.focused .win-btn:hover{background:rgba(255,255,255,0.15)}
+.win-btn.close:hover{background:#e81123 !important}
+.win-btn.close:hover i{color:#fff !important}
+.window-body{
+  flex:1;overflow:auto;background:var(--win-bg);
+  position:relative;
+}
+/* Resize handles */
+.resize-handle{position:absolute;z-index:10}
+.resize-n{top:-3px;left:8px;right:8px;height:6px;cursor:n-resize}
+.resize-s{bottom:-3px;left:8px;right:8px;height:6px;cursor:s-resize}
+.resize-e{right:-3px;top:8px;bottom:8px;width:6px;cursor:e-resize}
+.resize-w{left:-3px;top:8px;bottom:8px;width:6px;cursor:w-resize}
+.resize-ne{top:-3px;right:-3px;width:12px;height:12px;cursor:ne-resize}
+.resize-nw{top:-3px;left:-3px;width:12px;height:12px;cursor:nw-resize}
+.resize-se{bottom:-3px;right:-3px;width:12px;height:12px;cursor:se-resize}
+.resize-sw{bottom:-3px;left:-3px;width:12px;height:12px;cursor:sw-resize}
+/* ===== APP: FILE EXPLORER ===== */
+.explorer-body{display:flex;flex-direction:column;height:100%}
+.explorer-toolbar{
+  display:flex;align-items:center;gap:6px;padding:6px 10px;
+  background:#f9f9f9;border-bottom:1px solid #e0e0e0;
+}
+.explorer-toolbar button{
+  padding:4px 10px;font-size:12px;background:transparent;
+  border:1px solid transparent;border-radius:3px;cursor:pointer;
+  color:#333;font-family:inherit;
+}
+.explorer-toolbar button:hover{background:#e8e8e8;border-color:#d0d0d0}
+.explorer-address{
+  flex:1;height:28px;border:1px solid #d0d0d0;border-radius:3px;
+  padding:0 8px;font-size:12px;background:#fff;color:#333;
+  font-family:inherit;outline:none;
+}
+.explorer-address:focus{border-color:var(--accent)}
+.explorer-content{flex:1;display:flex;overflow:hidden}
+.explorer-sidebar{
+  width:180px;background:#f7f7f7;border-right:1px solid #e0e0e0;
+  padding:8px 0;overflow-y:auto;flex-shrink:0;
+}
+.explorer-sidebar-item{
+  padding:6px 16px;font-size:12px;color:#333;cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+}
+.explorer-sidebar-item:hover{background:#eaeaea}
+.explorer-sidebar-item.active{background:#dbeafe;color:var(--accent)}
+.explorer-sidebar-item i{font-size:14px;width:18px;text-align:center}
+.explorer-files{
+  flex:1;padding:12px;overflow-y:auto;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));
+  gap:8px;align-content:start;
+}
+.explorer-file{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 6px;border-radius:4px;cursor:pointer;
+}
+.explorer-file:hover{background:rgba(0,120,212,0.08)}
+.explorer-file i{font-size:32px;color:#f4c430}
+.explorer-file.type-doc i{color:var(--accent)}
+.explorer-file.type-img i{color:var(--tile-green)}
+.explorer-file.type-exe i{color:#666}
+.explorer-file span{font-size:11px;color:#333;text-align:center;word-break:break-all;line-height:1.2}
+/* ===== APP: NOTEPAD ===== */
+.notepad-body{display:flex;flex-direction:column;height:100%}
+.notepad-menu{
+  display:flex;gap:0;background:#f0f0f0;border-bottom:1px solid #d0d0d0;
+}
+.notepad-menu span{
+  padding:4px 12px;font-size:12px;color:#333;cursor:pointer;
+}
+.notepad-menu span:hover{background:#e0e0e0}
+.notepad-textarea{
+  flex:1;border:none;outline:none;padding:8px 12px;
+  font-family:'Consolas','Courier New',monospace;font-size:14px;
+  resize:none;line-height:1.5;color:#222;background:#fff;
+}
+/* ===== APP: CALCULATOR ===== */
+.calc-body{
+  display:flex;flex-direction:column;height:100%;
+  background:#1e1e1e;padding:12px;
+}
+.calc-display{
+  padding:10px 16px;text-align:right;margin-bottom:12px;
+}
+.calc-expression{font-size:13px;color:rgba(255,255,255,0.5);min-height:18px}
+.calc-result{font-size:36px;color:#fff;font-weight:300;min-height:44px}
+.calc-buttons{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:3px;flex:1;
+}
+.calc-btn{
+  display:flex;align-items:center;justify-content:center;
+  border-radius:4px;cursor:pointer;font-size:16px;
+  font-family:inherit;border:none;transition:filter 0.1s;
+  min-height:42px;
+}
+.calc-btn:active{filter:brightness(0.85)}
+.calc-btn.num{background:#3b3b3b;color:#fff}
+.calc-btn.num:hover{background:#4a4a4a}
+.calc-btn.op{background:#323232;color:#fff}
+.calc-btn.op:hover{background:#404040}
+.calc-btn.fn{background:#323232;color:#fff}
+.calc-btn.fn:hover{background:#404040}
+.calc-btn.eq{background:var(--accent);color:#fff}
+.calc-btn.eq:hover{background:var(--accent-light)}
+/* ===== APP: SETTINGS ===== */
+.settings-body{display:flex;height:100%;background:#f3f3f3}
+.settings-sidebar{
+  width:220px;background:#e8e8e8;padding:12px 0;overflow-y:auto;flex-shrink:0;
+}
+.settings-search{
+  margin:4px 12px 12px;height:32px;border:1px solid #ccc;
+  border-radius:4px;padding:0 10px;font-size:13px;background:#fff;
+  width:calc(100% - 24px);font-family:inherit;outline:none;color:#333;
+}
+.settings-nav-item{
+  padding:10px 16px;font-size:13px;color:#333;cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+}
+.settings-nav-item:hover{background:rgba(0,0,0,0.05)}
+.settings-nav-item.active{background:rgba(0,120,212,0.1);color:var(--accent);font-weight:600}
+.settings-nav-item i{width:20px;text-align:center;font-size:15px}
+.settings-content{flex:1;padding:24px;overflow-y:auto}
+.settings-content h2{font-size:24px;font-weight:300;color:#222;margin-bottom:20px}
+.settings-section{
+  background:#fff;border-radius:6px;padding:16px;
+  margin-bottom:12px;border:1px solid #e0e0e0;
+}
+.settings-section h3{font-size:14px;font-weight:600;color:#333;margin-bottom:12px}
+.settings-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid #f0f0f0;
+}
+.settings-row:last-child{border-bottom:none}
+.settings-row label{font-size:13px;color:#444}
+.toggle-switch{
+  width:44px;height:22px;background:#ccc;border-radius:11px;
+  position:relative;cursor:pointer;transition:background 0.2s;
+}
+.toggle-switch.on{background:var(--accent)}
+.toggle-switch::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:18px;height:18px;border-radius:50%;background:#fff;
+  transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle-switch.on::after{left:24px}
+/* ===== APP: EDGE ===== */
+.edge-body{display:flex;flex-direction:column;height:100%}
+.edge-toolbar{
+  display:flex;align-items:center;gap:6px;padding:6px 10px;
+  background:#f0f0f0;border-bottom:1px solid #d0d0d0;
+}
+.edge-toolbar button{
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  background:transparent;border:1px solid transparent;
+  border-radius:4px;cursor:pointer;color:#555;font-size:13px;
+}
+.edge-toolbar button:hover{background:#e0e0e0}
+.edge-url{
+  flex:1;height:30px;border:1px solid #d0d0d0;border-radius:15px;
+  padding:0 14px;font-size:13px;background:#fff;color:#333;
+  font-family:inherit;outline:none;
+}
+.edge-url:focus{border-color:var(--accent)}
+.edge-content{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;background:#fff;padding:30px;
+}
+.edge-logo{font-size:48px;color:var(--accent);margin-bottom:16px}
+.edge-search-wrap{width:100%;max-width:500px;position:relative}
+.edge-search-input{
+  width:100%;height:44px;border:1px solid #ddd;border-radius:22px;
+  padding:0 44px 0 18px;font-size:15px;background:#f8f8f8;
+  font-family:inherit;outline:none;box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  color:#333;
+}
+.edge-search-input:focus{border-color:var(--accent);box-shadow:0 2px 12px rgba(0,120,212,0.15)}
+.edge-search-btn{
+  position:absolute;right:4px;top:4px;width:36px;height:36px;
+  border-radius:50%;background:var(--accent);border:none;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.edge-search-btn i{color:#fff;font-size:14px}
+/* ===== APP: TERMINAL ===== */
+.terminal-body{
+  background:#0c0c0c;padding:12px;font-family:'Consolas','Courier New',monospace;
+  font-size:14px;color:#ccc;overflow-y:auto;height:100%;
+}
+.terminal-body .prompt{color:#3b78ff}
+.terminal-body .path{color:#f9f1a5}
+.terminal-body .output{color:#ccc;margin-bottom:4px;white-space:pre-wrap}
+.terminal-input-line{display:flex;gap:4px;align-items:center;margin-top:4px}
+.terminal-input{
+  flex:1;background:transparent;border:none;outline:none;
+  color:#ccc;font-family:inherit;font-size:14px;caret-color:#fff;
+}
+/* ===== APP: PHOTOS ===== */
+.photos-body{
+  display:flex;flex-wrap:wrap;gap:4px;padding:12px;
+  overflow-y:auto;height:100%;background:#1a1a1a;
+  align-content:start;
+}
+.photo-thumb{
+  width:calc(33.33% - 4px);aspect-ratio:1;border-radius:4px;
+  cursor:pointer;overflow:hidden;position:relative;
+}
+.photo-thumb::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 60%,rgba(0,0,0,0.4));
+}
+/* ===== OVERLAY for closing panels ===== */
+#overlay{
+  position:fixed;inset:0;z-index:39999;display:none;
+}
+#overlay.visible{display:block}
+/* ===== Mobile / small screen ===== */
+@media(max-width:768px){
+  #startAppList{width:200px}
+  #startTiles{padding:20px}
+  .tile-grid{grid-template-columns:repeat(auto-fill,100px)}
+  .tile{width:100px;height:100px}
+  .tile.wide{width:204px;height:100px}
+  .explorer-sidebar{display:none}
+  .settings-sidebar{width:160px}
+  #searchBar span{display:none}
+  #searchBar{width:40px;min-width:40px;justify-content:center;padding:0}
+}
+@media(max-width:480px){
+  #startAppList{width:0;overflow:hidden;padding:0;border:none}
+  .settings-sidebar{width:50px}
+  .settings-nav-item span{display:none}
+  .settings-nav-item{justify-content:center;padding:10px}
+  .tile-grid{grid-template-columns:repeat(auto-fill,80px)}
+  .tile{width:80px;height:80px}
+  .tile.wide{width:164px;height:80px}
+}
+/* ===== Animations ===== */
+@keyframes windowOpen{
+  from{transform:scale(0.9);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+.window.opening{animation:windowOpen 0.2s ease-out}
+/* ===== RUN DIALOG (Win+R) ===== */
+#runDialog{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:460px;max-width:95vw;background:#f0f0f0;border:1px solid #999;
+  border-radius:4px;z-index:95000;display:none;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);font-size:13px;color:#222;
+}
+#runDialog.visible{display:block}
+#runDialog .run-header{padding:10px 14px;font-weight:600;border-bottom:1px solid #d0d0d0;display:flex;align-items:center;gap:8px}
+#runDialog .run-header i{font-size:20px;color:var(--accent)}
+#runDialog .run-body{padding:14px}
+#runDialog .run-body label{font-size:12px;color:#444;display:block;margin-bottom:6px}
+#runDialog .run-input{
+  width:100%;height:28px;border:1px solid #aaa;padding:0 8px;font-size:13px;
+  font-family:inherit;outline:none;background:#fff;color:#222;border-radius:2px;
+}
+#runDialog .run-input:focus{border-color:var(--accent)}
+#runDialog .run-footer{padding:8px 14px;display:flex;justify-content:flex-end;gap:6px;border-top:1px solid #d0d0d0}
+#runDialog .run-footer button{
+  padding:4px 20px;font-size:12px;border:1px solid #aaa;border-radius:3px;
+  cursor:pointer;font-family:inherit;background:#e1e1e1;color:#222;
+}
+#runDialog .run-footer button:hover{background:#d0d0d0}
+#runDialog .run-footer button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+#runDialog .run-footer button.primary:hover{background:var(--accent-light)}
+/* ===== RECYCLE BIN ===== */
+.recycle-body{display:flex;flex-direction:column;height:100%}
+.recycle-toolbar{
+  display:flex;align-items:center;gap:6px;padding:8px 12px;
+  background:#f9f9f9;border-bottom:1px solid #e0e0e0;
+}
+.recycle-toolbar button{
+  padding:4px 12px;font-size:12px;background:transparent;
+  border:1px solid transparent;border-radius:3px;cursor:pointer;
+  color:#333;font-family:inherit;display:flex;align-items:center;gap:4px;
+}
+.recycle-toolbar button:hover{background:#e8e8e8;border-color:#d0d0d0}
+.recycle-toolbar button.danger{color:#e81123}
+.recycle-toolbar button.danger:hover{background:#fde8ea;border-color:#e81123}
+.recycle-items{
+  flex:1;padding:12px;overflow-y:auto;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));
+  gap:8px;align-content:start;
+}
+.recycle-item{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 6px;border-radius:4px;cursor:pointer;position:relative;
+}
+.recycle-item:hover{background:rgba(0,120,212,0.08)}
+.recycle-item.selected{background:rgba(0,120,212,0.15);outline:1px solid var(--accent)}
+.recycle-item i{font-size:28px;color:#999}
+.recycle-item span{font-size:11px;color:#333;text-align:center;word-break:break-all;line-height:1.2}
+.recycle-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:100%;color:#999;gap:8px;
+}
+.recycle-empty i{font-size:48px;opacity:0.3}
+.recycle-empty span{font-size:13px}
+/* ===== WORKSPACE SWITCHER ===== */
+#workspaceSwitcher{
+  position:fixed;inset:0;z-index:93000;
+  background:rgba(0,0,0,0.85);backdrop-filter:blur(20px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:24px;
+}
+#workspaceSwitcher.visible{display:flex}
+#workspaceSwitcher h2{font-size:24px;color:#fff;font-weight:300}
+.workspace-cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;padding:0 20px}
+.workspace-card{
+  width:200px;height:140px;border-radius:8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border:2px solid rgba(255,255,255,0.1);transition:all 0.2s;
+  position:relative;overflow:hidden;
+}
+.workspace-card:hover{border-color:var(--accent);transform:scale(1.05)}
+.workspace-card.active{border-color:var(--accent);box-shadow:0 0 20px rgba(0,120,212,0.3)}
+.workspace-card i{font-size:32px;color:#fff}
+.workspace-card span{font-size:13px;color:#fff}
+.workspace-card small{font-size:11px;color:rgba(255,255,255,0.5)}
+/* ===== MAP NETWORK DRIVE DIALOG ===== */
+#mapDriveDialog{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:420px;max-width:95vw;background:#f0f0f0;border:1px solid #999;
+  border-radius:4px;z-index:95000;display:none;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);font-size:13px;color:#222;
+}
+#mapDriveDialog.visible{display:block}
+#mapDriveDialog .md-header{padding:10px 14px;font-weight:600;border-bottom:1px solid #d0d0d0;display:flex;align-items:center;gap:8px}
+#mapDriveDialog .md-header i{font-size:18px;color:var(--accent)}
+#mapDriveDialog .md-body{padding:14px}
+#mapDriveDialog .md-body label{font-size:12px;color:#444;display:block;margin-bottom:4px;margin-top:10px}
+#mapDriveDialog .md-body label:first-child{margin-top:0}
+#mapDriveDialog .md-input{
+  width:100%;height:28px;border:1px solid #aaa;padding:0 8px;font-size:13px;
+  font-family:inherit;outline:none;background:#fff;color:#222;border-radius:2px;
+}
+#mapDriveDialog .md-select{
+  width:100%;height:28px;border:1px solid #aaa;padding:0 4px;font-size:13px;
+  font-family:inherit;outline:none;background:#fff;color:#222;border-radius:2px;
+}
+#mapDriveDialog .md-footer{padding:8px 14px;display:flex;justify-content:flex-end;gap:6px;border-top:1px solid #d0d0d0}
+#mapDriveDialog .md-footer button{
+  padding:4px 20px;font-size:12px;border:1px solid #aaa;border-radius:3px;
+  cursor:pointer;font-family:inherit;background:#e1e1e1;color:#222;
+}
+#mapDriveDialog .md-footer button:hover{background:#d0d0d0}
+#mapDriveDialog .md-footer button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+#mapDriveDialog .md-footer button.primary:hover{background:var(--accent-light)}
+/* ===== CUSTOM MODAL ===== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:96000;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-box{
+  background:#f0f0f0;border:1px solid #999;border-radius:6px;
+  min-width:300px;max-width:90vw;box-shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+.modal-box .modal-msg{padding:20px;font-size:13px;color:#222;line-height:1.5}
+.modal-box .modal-btns{
+  padding:8px 14px;display:flex;justify-content:flex-end;gap:6px;
+  border-top:1px solid #d0d0d0;
+}
+.modal-box .modal-btns button{
+  padding:4px 20px;font-size:12px;border:1px solid #aaa;border-radius:3px;
+  cursor:pointer;font-family:inherit;background:#e1e1e1;color:#222;
+}
+.modal-box .modal-btns button:hover{background:#d0d0d0}
+.modal-box .modal-btns button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* ===== GIT BADGE ON FOLDERS ===== */
+.git-badge{
+  position:absolute;bottom:2px;right:2px;width:14px;height:14px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:7px;color:#fff;font-weight:700;
+}
+.git-badge.clean{background:#107c10}
+.git-badge.modified{background:#ca5010}
+.git-badge.untracked{background:#e81123}
+/* ===== VERTICAL TASKBAR ===== */
+body.taskbar-left #taskbar{
+  bottom:0;left:0;top:0;right:auto;
+  width:var(--taskbar-height);height:100%;
+  flex-direction:column;border-top:none;border-right:1px solid rgba(255,255,255,0.05);
+}
+body.taskbar-left #desktop{bottom:0;left:var(--taskbar-height)}
+body.taskbar-left #startMenu{bottom:0;left:var(--taskbar-height)}
+body.taskbar-left #searchPanel{bottom:0;left:var(--taskbar-height)}
+body.taskbar-left #taskbarApps{flex-direction:column;overflow-y:auto;overflow-x:hidden}
+body.taskbar-left .taskbar-app{min-width:unset;width:100%;height:44px;min-height:44px}
+body.taskbar-left .taskbar-app.active::after{bottom:auto;left:0;top:20%;right:auto;width:3px;height:60%}
+body.taskbar-left .taskbar-app.minimized::after{bottom:auto;left:0;top:30%;right:auto;width:2px;height:40%}
+body.taskbar-left #startBtn{width:100%;height:48px}
+body.taskbar-left #searchBar{width:100%;height:34px;margin-left:0;margin-top:4px;justify-content:center}
+body.taskbar-left #searchBar span{display:none}
+body.taskbar-left #systemTray{flex-direction:column;padding:4px 0}
+body.taskbar-left .tray-icon{width:100%;height:36px}
+body.taskbar-left #clock{padding:8px 4px;align-items:center;text-align:center}
+body.taskbar-left #actionBtn{width:100%;height:8px}
+body.taskbar-right #taskbar{
+  bottom:0;right:0;top:0;left:auto;
+  width:var(--taskbar-height);height:100%;
+  flex-direction:column;border-top:none;border-left:1px solid rgba(255,255,255,0.05);
+}
+body.taskbar-right #desktop{bottom:0;right:var(--taskbar-height)}
+body.taskbar-right #startMenu{bottom:0;right:var(--taskbar-height)}
+body.taskbar-right #taskbarApps{flex-direction:column;overflow-y:auto;overflow-x:hidden}
+body.taskbar-right .taskbar-app{min-width:unset;width:100%;height:44px;min-height:44px}
+body.taskbar-right .taskbar-app.active::after{bottom:auto;right:0;top:20%;left:auto;width:3px;height:60%}
+body.taskbar-right #startBtn{width:100%;height:48px}
+body.taskbar-right #searchBar{width:100%;height:34px;margin-left:0;margin-top:4px;justify-content:center}
+body.taskbar-right #searchBar span{display:none}
+body.taskbar-right #systemTray{flex-direction:column;padding:4px 0}
+body.taskbar-right .tray-icon{width:100%;height:36px}
+body.taskbar-right #clock{padding:8px 4px;align-items:center;text-align:center}
+body.taskbar-right #actionBtn{width:100%;height:8px}
+/* ===== THEME AERO GLASS ===== */
+body.aero-enabled #taskbar{background:rgba(23,23,23,0.65) !important}
+body.aero-enabled #startMenu{background:rgba(0,0,0,0.75) !important}
+body.aero-enabled #actionCenter{background:rgba(23,23,23,0.7) !important}
+body.aero-enabled .window-header{backdrop-filter:blur(10px)}
+/* ===== Status bar safe area for Android ===== */
+@supports(padding-top:env(safe-area-inset-top)){
+  #lockScreen{padding-top:env(safe-area-inset-top)}
+  #desktop{top:env(safe-area-inset-top)}
+  #startMenu{top:env(safe-area-inset-top)}
+  #actionCenter{top:env(safe-area-inset-top)}
+}
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  #taskbar{
+    padding-bottom:env(safe-area-inset-bottom);
+    height:calc(var(--taskbar-height) + env(safe-area-inset-bottom));
+  }
+}
+</style>
+<style>
+/* DEV CONTROLS (small floating UI for testing launch & notifications) */
+#devControls{
+  position:fixed;left:12px;bottom:72px;z-index:60000;background:rgba(0,0,0,0.6);
+  padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);backdrop-filter:blur(6px);
+  display:flex;gap:8px;align-items:center;color:#fff;font-size:13px;
+}
+#devControls input{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:6px;border-radius:4px;color:#fff}
+#devControls button{background:var(--accent);border:none;padding:6px 8px;border-radius:4px;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+
+<!-- DEV CONTROLS -->
+<div id="devControls">
+  <input id="devPkg" placeholder="com.example.app" />
+  <button id="devLaunch">Launch</button>
+  <button id="devLaunchFree">Launch Freeform</button>
+  <button id="devGet">Get Notifs</button>
+  <button id="devClear">Clear Notifs</button>
+</div>
+
+<script>
+  document.getElementById('devLaunch').addEventListener('click', async () => {
+    const pkg = document.getElementById('devPkg').value.trim();
+    if (!pkg) return alert('Enter package name');
+    const r = await window.launchApp(pkg, { freeform: false });
+    console.log('launch result', r);
+  });
+  document.getElementById('devLaunchFree').addEventListener('click', async () => {
+    const pkg = document.getElementById('devPkg').value.trim();
+    if (!pkg) return alert('Enter package name');
+    const r = await window.launchApp(pkg, { freeform: true });
+    console.log('launch freeform result', r);
+  });
+  document.getElementById('devGet').addEventListener('click', async () => {
+    const n = await window.getNotifications();
+    console.log('notifications', n);
+    alert('Notifications: ' + (Array.isArray(n) ? n.length : JSON.stringify(n)));
+  });
+  document.getElementById('devClear').addEventListener('click', async () => {
+    const r = await window.clearNotifications();
+    console.log('clear', r);
+    alert('Cleared: ' + JSON.stringify(r));
+  });
+</script>
+<div id="lockScreen">
+  <div id="lockTime">12:00</div>
+  <div id="lockDate">Wednesday, February 18</div>
+  <div id="lockHint"><i class="fas fa-chevron-up"></i>&nbsp; Swipe up or click to unlock</div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop">
+  <div id="desktopWallpaper"></div>
+  <div id="desktopIcons"></div>
+  <div id="windowContainer"></div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="contextMenu"></div>
+
+<!-- OVERLAY -->
+<div id="overlay"></div>
+
+<!-- START MENU -->
+<div id="startMenu">
+  <div id="startMenuInner">
+    <div id="startLeftRail">
+      <div class="rail-item" data-action="settings" title="Settings"><i class="fas fa-cog"></i></div>
+      <div class="rail-item" data-action="power" title="Power"><i class="fas fa-power-off"></i></div>
+      <div class="rail-item" data-action="user" title="User"><i class="fas fa-user-circle"></i></div>
+    </div>
+    <div id="startAppList"></div>
+    <div id="startTiles"></div>
+  </div>
+</div>
+
+<!-- SEARCH PANEL -->
+<div id="searchPanel">
+  <div id="searchInputWrap">
+    <input id="searchInput" type="text" placeholder="Type here to search" autocomplete="off">
+  </div>
+  <div id="searchResults"></div>
+</div>
+
+<!-- ACTION CENTER -->
+<div id="actionCenter">
+  <div id="acHeader"><h3>Action Center</h3></div>
+  <div id="acNotifications"></div>
+  <div id="acQuickActions"></div>
+  <div id="acSliders">
+    <div class="ac-slider-row"><i class="fas fa-sun"></i><input type="range" min="20" max="100" value="80"></div>
+    <div class="ac-slider-row"><i class="fas fa-volume-up"></i><input type="range" min="0" max="100" value="60"></div>
+  </div>
+</div>
+
+<!-- RUN DIALOG -->
+<div id="runDialog">
+  <div class="run-header"><i class="fas fa-terminal"></i> Run</div>
+  <div class="run-body">
+    <label>Type the name of a program, folder, or command, and Windows will open it for you.</label>
+    <input class="run-input" id="runInput" type="text" placeholder="cmd" autocomplete="off">
+  </div>
+  <div class="run-footer">
+    <button class="primary" id="runOk">OK</button>
+    <button id="runCancel">Cancel</button>
+  </div>
+</div>
+
+<!-- WORKSPACE SWITCHER -->
+<div id="workspaceSwitcher">
+  <h2>Workspaces</h2>
+  <div class="workspace-cards" id="workspaceCards"></div>
+</div>
+
+<!-- MAP NETWORK DRIVE -->
+<div id="mapDriveDialog">
+  <div class="md-header"><i class="fas fa-network-wired"></i> Map Network Drive</div>
+  <div class="md-body">
+    <label>Drive letter:</label>
+    <select class="md-select" id="mapDriveLetter">
+      <option>Z:</option><option>Y:</option><option>X:</option><option>W:</option>
+    </select>
+    <label>Protocol:</label>
+    <select class="md-select" id="mapDriveProto">
+      <option value="sftp">SFTP</option><option value="ftp">FTP</option><option value="smb">SMB</option>
+    </select>
+    <label>Host:</label>
+    <input class="md-input" id="mapDriveHost" placeholder="192.168.1.50 or hostname">
+    <label>Port:</label>
+    <input class="md-input" id="mapDrivePort" placeholder="22" value="22">
+    <label>Username:</label>
+    <input class="md-input" id="mapDriveUser" placeholder="username">
+    <label>Path:</label>
+    <input class="md-input" id="mapDrivePath" placeholder="/home/user">
+  </div>
+  <div class="md-footer">
+    <button class="primary" id="mapDriveOk">Connect</button>
+    <button id="mapDriveCancel">Cancel</button>
+  </div>
+</div>
+
+<!-- TASKBAR -->
+<div id="taskbar">
+  <div id="startBtn"><i class="fab fa-windows"></i></div>
+  <div id="searchBar"><i class="fas fa-search"></i><span>Type here to search</span></div>
+  <div id="taskbarApps"></div>
+  <div id="systemTray">
+    <div class="tray-icon" data-action="wifi"><i class="fas fa-wifi"></i></div>
+    <div class="tray-icon" data-action="volume"><i class="fas fa-volume-up"></i></div>
+    <div class="tray-icon" data-action="battery"><i class="fas fa-battery-three-quarters"></i></div>
+  </div>
+  <div id="clock">
+    <div id="clockTime"></div>
+    <div id="clockDate"></div>
+  </div>
+  <div id="actionBtn" title="Notifications"></div>
+</div>
+
+<script>
+/* ============================================================
+   WINDOWS 10 WEB LAUNCHER
+   ============================================================ */
+(function(){
+"use strict";
+
+/* ---- App Registry ---- */
+const APPS = [
+  {id:'explorer', name:'File Explorer', icon:'fas fa-folder', tileColor:'var(--tile-orange)', category:'System'},
+  {id:'edge', name:'Microsoft Edge', icon:'fab fa-edge', tileColor:'var(--accent)', category:'Productivity', wide:true},
+  {id:'notepad', name:'Notepad', icon:'fas fa-file-alt', tileColor:'#666', category:'Accessories'},
+  {id:'calc', name:'Calculator', icon:'fas fa-calculator', tileColor:'#202020', category:'Accessories'},
+  {id:'settings', name:'Settings', icon:'fas fa-cog', tileColor:'#444', category:'System'},
+  {id:'terminal', name:'Terminal', icon:'fas fa-terminal', tileColor:'#0c0c0c', category:'System'},
+  {id:'photos', name:'Photos', icon:'fas fa-images', tileColor:'var(--tile-purple)', category:'Media'},
+  {id:'mail', name:'Mail', icon:'fas fa-envelope', tileColor:'var(--accent)', category:'Productivity', wide:true},
+  {id:'calendar', name:'Calendar', icon:'fas fa-calendar-alt', tileColor:'var(--tile-blue)', category:'Productivity'},
+  {id:'weather', name:'Weather', icon:'fas fa-cloud-sun', tileColor:'var(--tile-teal)', category:'Lifestyle'},
+  {id:'store', name:'Microsoft Store', icon:'fas fa-shopping-bag', tileColor:'var(--tile-blue)', category:'System'},
+  {id:'maps', name:'Maps', icon:'fas fa-map-marked-alt', tileColor:'var(--tile-green)', category:'Lifestyle'},
+  {id:'music', name:'Groove Music', icon:'fas fa-music', tileColor:'var(--tile-orange)', category:'Media'},
+  {id:'video', name:'Movies & TV', icon:'fas fa-film', tileColor:'var(--tile-purple)', category:'Media'},
+  {id:'camera', name:'Camera', icon:'fas fa-camera', tileColor:'#333', category:'Media'},
+  {id:'paint', name:'Paint 3D', icon:'fas fa-paint-brush', tileColor:'var(--tile-green)', category:'Accessories'},
+  {id:'xbox', name:'Xbox', icon:'fab fa-xbox', tileColor:'var(--tile-green)', category:'Games', wide:true},
+  {id:'news', name:'News', icon:'fas fa-newspaper', tileColor:'var(--tile-red)', category:'Lifestyle'},
+  {id:'people', name:'People', icon:'fas fa-users', tileColor:'var(--accent)', category:'Productivity'},
+  {id:'clock_app', name:'Alarms & Clock', icon:'fas fa-clock', tileColor:'#333', category:'Accessories'},
+];
+
+const DESKTOP_ICONS = [
+  {id:'explorer', name:'This PC', icon:'fas fa-desktop'},
+  {id:'edge', name:'Edge', icon:'fab fa-edge'},
+  {id:'recycle', name:'Recycle Bin', icon:'fas fa-trash-alt'},
+  {id:'notepad', name:'Notepad', icon:'fas fa-file-alt'},
+  {id:'terminal', name:'Terminal', icon:'fas fa-terminal'},
+  {id:'settings', name:'Settings', icon:'fas fa-cog'},
+];
+
+const PINNED_TASKBAR = ['explorer','edge','store'];
+
+/* ---- State ---- */
+let windows = [];
+let windowZ = 100;
+let activeWindowId = null;
+let startMenuOpen = false;
+let searchOpen = false;
+let actionCenterOpen = false;
+let selectedDesktopIcon = null;
+let dragState = null;
+let resizeState = null;
+
+/* ---- DOM refs ---- */
+const $desktop = document.getElementById('desktop');
+const $desktopIcons = document.getElementById('desktopIcons');
+const $windowContainer = document.getElementById('windowContainer');
+const $contextMenu = document.getElementById('contextMenu');
+const $overlay = document.getElementById('overlay');
+const $startMenu = document.getElementById('startMenu');
+const $startBtn = document.getElementById('startBtn');
+const $startAppList = document.getElementById('startAppList');
+const $startTiles = document.getElementById('startTiles');
+const $searchBar = document.getElementById('searchBar');
+const $searchPanel = document.getElementById('searchPanel');
+const $searchInput = document.getElementById('searchInput');
+const $searchResults = document.getElementById('searchResults');
+const $actionCenter = document.getElementById('actionCenter');
+const $acNotifications = document.getElementById('acNotifications');
+const $acQuickActions = document.getElementById('acQuickActions');
+const $taskbarApps = document.getElementById('taskbarApps');
+const $lockScreen = document.getElementById('lockScreen');
+const $lockTime = document.getElementById('lockTime');
+const $lockDate = document.getElementById('lockDate');
+const $clockTime = document.getElementById('clockTime');
+const $clockDate = document.getElementById('clockDate');
+const $actionBtn = document.getElementById('actionBtn');
+
+/* ==== LOCK SCREEN ==== */
+function dismissLock(){$lockScreen.classList.add('dismissed')}
+$lockScreen.addEventListener('click', dismissLock);
+$lockScreen.addEventListener('touchend', dismissLock);
+
+/* ==== CLOCK ==== */
+function updateClock(){
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes();
+  const hh = h % 12 || 12;
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const timeStr = hh + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const dateStr = days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' + now.getDate();
+  const shortDate = (now.getMonth()+1) + '/' + now.getDate() + '/' + now.getFullYear();
+  $clockTime.textContent = timeStr;
+  $clockDate.textContent = shortDate;
+  $lockTime.textContent = String(hh).padStart(2,' ') + ':' + String(m).padStart(2,'0');
+  $lockDate.textContent = dateStr;
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+/* ==== DESKTOP ICONS ==== */
+function renderDesktopIcons(){
+  $desktopIcons.innerHTML = '';
+  DESKTOP_ICONS.forEach(function(item){
+    const el = document.createElement('div');
+    el.className = 'desktop-icon';
+    el.dataset.appId = item.id;
+    el.innerHTML = '<i class="' + item.icon + '"></i><span>' + item.name + '</span>';
+    el.addEventListener('click', function(e){
+      e.stopPropagation();
+      document.querySelectorAll('.desktop-icon').forEach(function(d){d.classList.remove('selected')});
+      el.classList.add('selected');
+      selectedDesktopIcon = item.id;
+    });
+    el.addEventListener('dblclick', function(e){
+      e.stopPropagation();
+      if(item.id === 'recycle') return;
+      openApp(item.id);
+    });
+    /* Touch double-tap */
+    let lastTap = 0;
+    el.addEventListener('touchend', function(e){
+      const now = Date.now();
+      if(now - lastTap < 350){
+        e.preventDefault();
+        if(item.id !== 'recycle') openApp(item.id);
+      }
+      lastTap = now;
+    });
+    $desktopIcons.appendChild(el);
+  });
+}
+renderDesktopIcons();
+
+/* Deselect on desktop click */
+$desktop.addEventListener('click', function(){
+  document.querySelectorAll('.desktop-icon').forEach(function(d){d.classList.remove('selected')});
+  selectedDesktopIcon = null;
+  closeAllPanels();
+});
+
+/* ==== CONTEXT MENU ==== */
+function showContextMenu(x, y, items){
+  let html = '';
+  items.forEach(function(item){
+    if(item.separator){
+      html += '<div class="ctx-separator"></div>';
+    } else {
+      html += '<div class="ctx-item" data-action="' + (item.action||'') + '">';
+      html += '<i class="' + (item.icon||'') + '"></i>' + item.label + '</div>';
+    }
+  });
+  $contextMenu.innerHTML = html;
+  $contextMenu.style.display = 'block';
+  /* Position */
+  const mw = $contextMenu.offsetWidth, mh = $contextMenu.offsetHeight;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  $contextMenu.style.left = Math.min(x, vw - mw - 4) + 'px';
+  $contextMenu.style.top = Math.min(y, vh - mh - 4) + 'px';
+  /* Handlers */
+  $contextMenu.querySelectorAll('.ctx-item').forEach(function(el){
+    el.addEventListener('click', function(){
+      const action = el.dataset.action;
+      hideContextMenu();
+      if(action === 'settings') openApp('settings');
+      if(action === 'terminal') openApp('terminal');
+      if(action === 'notepad') openApp('notepad');
+      if(action === 'refresh') { /* noop animation */ }
+    });
+  });
+}
+function hideContextMenu(){$contextMenu.style.display = 'none'}
+document.addEventListener('click', hideContextMenu);
+$desktop.addEventListener('contextmenu', function(e){
+  e.preventDefault();
+  showContextMenu(e.clientX, e.clientY, [
+    {label:'View', icon:'fas fa-eye', action:'view'},
+    {label:'Sort by', icon:'fas fa-sort', action:'sort'},
+    {label:'Refresh', icon:'fas fa-sync-alt', action:'refresh'},
+    {separator:true},
+    {label:'New', icon:'fas fa-plus', action:'new'},
+    {separator:true},
+    {label:'Display settings', icon:'fas fa-desktop', action:'settings'},
+    {label:'Personalize', icon:'fas fa-palette', action:'settings'},
+    {separator:true},
+    {label:'Open in Terminal', icon:'fas fa-terminal', action:'terminal'},
+  ]);
+});
+
+/* ==== PANELS (Start, Search, Action Center) ==== */
+function closeAllPanels(){
+  closeStartMenu();
+  closeSearch();
+  closeActionCenter();
+}
+
+/* -- START MENU -- */
+function toggleStartMenu(){
+  if(startMenuOpen) closeStartMenu(); else openStartMenu();
+}
+function openStartMenu(){
+  closeSearch(); closeActionCenter();
+  startMenuOpen = true;
+  $startMenu.classList.add('visible');
+  $startBtn.classList.add('active');
+  $overlay.classList.add('visible');
+}
+function closeStartMenu(){
+  startMenuOpen = false;
+  $startMenu.classList.remove('visible');
+  $startBtn.classList.remove('active');
+  $overlay.classList.remove('visible');
+}
+$startBtn.addEventListener('click', function(e){e.stopPropagation(); toggleStartMenu()});
+$overlay.addEventListener('click', closeAllPanels);
+
+/* Build Start App List */
+function buildStartAppList(){
+  const sorted = APPS.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
+  let currentLetter = '';
+  let html = '';
+  sorted.forEach(function(app){
+    const letter = app.name[0].toUpperCase();
+    if(letter !== currentLetter){
+      currentLetter = letter;
+      html += '<div class="app-list-header">' + letter + '</div>';
+    }
+    html += '<div class="app-list-item" data-app="' + app.id + '">';
+    html += '<i class="' + app.icon + '"></i>' + app.name + '</div>';
+  });
+  $startAppList.innerHTML = html;
+  $startAppList.querySelectorAll('.app-list-item').forEach(function(el){
+    el.addEventListener('click', function(){
+      openApp(el.dataset.app);
+      closeStartMenu();
+    });
+  });
+}
+buildStartAppList();
+
+/* Build Start Tiles */
+function buildStartTiles(){
+  const groups = {};
+  APPS.forEach(function(app){
+    const cat = app.category || 'Other';
+    if(!groups[cat]) groups[cat] = [];
+    groups[cat].push(app);
+  });
+  let html = '';
+  Object.keys(groups).forEach(function(groupName){
+    html += '<div class="tile-group">';
+    html += '<div class="tile-group-name">' + groupName + '</div>';
+    html += '<div class="tile-grid">';
+    groups[groupName].forEach(function(app){
+      const cls = app.wide ? 'tile wide' : 'tile';
+      html += '<div class="' + cls + '" data-app="' + app.id + '" style="background:' + (app.tileColor||'var(--accent)') + '">';
+      html += '<i class="' + app.icon + '"></i><span>' + app.name + '</span></div>';
+    });
+    html += '</div></div>';
+  });
+  $startTiles.innerHTML = html;
+  $startTiles.querySelectorAll('.tile').forEach(function(el){
+    el.addEventListener('click', function(){
+      openApp(el.dataset.app);
+      closeStartMenu();
+    });
+  });
+}
+buildStartTiles();
+
+/* Left rail */
+document.querySelectorAll('.rail-item').forEach(function(el){
+  el.addEventListener('click', function(){
+    const action = el.dataset.action;
+    if(action === 'settings'){ openApp('settings'); closeStartMenu(); }
+    if(action === 'power'){ $lockScreen.classList.remove('dismissed'); closeStartMenu(); }
+  });
+});
+
+/* -- SEARCH -- */
+function toggleSearch(){
+  if(searchOpen) closeSearch(); else openSearch();
+}
+function openSearch(){
+  closeStartMenu(); closeActionCenter();
+  searchOpen = true;
+  $searchPanel.classList.add('visible');
+  $searchInput.value = '';
+  $searchInput.focus();
+  renderSearchResults('');
+}
+function closeSearch(){
+  searchOpen = false;
+  $searchPanel.classList.remove('visible');
+}
+$searchBar.addEventListener('click', function(e){e.stopPropagation(); toggleSearch()});
+$searchPanel.addEventListener('click', function(e){e.stopPropagation()});
+$searchInput.addEventListener('input', function(){renderSearchResults($searchInput.value)});
+
+function renderSearchResults(query){
+  const q = query.toLowerCase().trim();
+  let results = APPS;
+  if(q) results = APPS.filter(function(a){return a.name.toLowerCase().indexOf(q) !== -1});
+  let html = '';
+  if(!q){
+    html = '<div style="padding:20px;color:rgba(255,255,255,0.4);font-size:13px;text-align:center">Try searching for apps, settings, and more</div>';
+  } else if(results.length === 0){
+    html = '<div style="padding:20px;color:rgba(255,255,255,0.4);font-size:13px;text-align:center">No results found</div>';
+  } else {
+    results.forEach(function(app){
+      html += '<div class="search-result-item" data-app="' + app.id + '">';
+      html += '<i class="' + app.icon + '"></i><span>' + app.name + '</span></div>';
+    });
+  }
+  $searchResults.innerHTML = html;
+  $searchResults.querySelectorAll('.search-result-item').forEach(function(el){
+    el.addEventListener('click', function(){
+      openApp(el.dataset.app);
+      closeSearch();
+    });
+  });
+}
+
+/* -- ACTION CENTER -- */
+function toggleActionCenter(){
+  if(actionCenterOpen) closeActionCenter(); else openActionCenter();
+}
+function openActionCenter(){
+  closeStartMenu(); closeSearch();
+  actionCenterOpen = true;
+  $actionCenter.classList.add('visible');
+}
+function closeActionCenter(){
+  actionCenterOpen = false;
+  $actionCenter.classList.remove('visible');
+}
+$actionBtn.addEventListener('click', function(e){e.stopPropagation(); toggleActionCenter()});
+$actionCenter.addEventListener('click', function(e){e.stopPropagation()});
+document.querySelectorAll('.tray-icon').forEach(function(el){
+  el.addEventListener('click', function(e){e.stopPropagation(); toggleActionCenter()});
+});
+
+/* Build Action Center */
+function buildActionCenter(){
+  const notifications = [
+    {title:'Windows Update', body:'Your device is up to date. Last checked: today.', time:'2 hours ago'},
+    {title:'Security', body:'Windows Defender: No threats found.', time:'5 hours ago'},
+    {title:'Tips', body:'Try pinning your favorite apps to the taskbar for quick access.', time:'Yesterday'},
+  ];
+  let nHtml = '';
+  notifications.forEach(function(n){
+    nHtml += '<div class="ac-notification"><h4>' + n.title + '</h4><p>' + n.body + '</p><div class="ac-time">' + n.time + '</div></div>';
+  });
+  $acNotifications.innerHTML = nHtml;
+
+  const quickActions = [
+    {icon:'fas fa-tablet-alt', label:'Tablet', id:'tablet'},
+    {icon:'fas fa-wifi', label:'Wi-Fi', id:'wifi', active:true},
+    {icon:'fab fa-bluetooth-b', label:'Bluetooth', id:'bt', active:true},
+    {icon:'fas fa-plane', label:'Flight', id:'flight'},
+    {icon:'fas fa-moon', label:'Night', id:'night'},
+    {icon:'fas fa-map-pin', label:'Location', id:'location', active:true},
+    {icon:'fas fa-desktop', label:'Project', id:'project'},
+    {icon:'fas fa-signal', label:'Hotspot', id:'hotspot'},
+  ];
+  let qHtml = '';
+  quickActions.forEach(function(q){
+    qHtml += '<div class="quick-action' + (q.active?' active':'') + '" data-id="' + q.id + '">';
+    qHtml += '<i class="' + q.icon + '"></i><span>' + q.label + '</span></div>';
+  });
+  $acQuickActions.innerHTML = qHtml;
+  $acQuickActions.querySelectorAll('.quick-action').forEach(function(el){
+    el.addEventListener('click', function(){el.classList.toggle('active')});
+  });
+}
+buildActionCenter();
+
+/* ==== TASKBAR PINNED APPS ==== */
+function renderTaskbarApps(){
+  $taskbarApps.innerHTML = '';
+  /* Pinned */
+  PINNED_TASKBAR.forEach(function(appId){
+    const app = APPS.find(function(a){return a.id === appId});
+    if(!app) return;
+    const el = document.createElement('div');
+    el.className = 'taskbar-app';
+    el.dataset.appId = appId;
+    el.innerHTML = '<i class="' + app.icon + '"></i>';
+    el.addEventListener('click', function(e){
+      e.stopPropagation();
+      closeAllPanels();
+      const existing = windows.find(function(w){return w.appId === appId});
+      if(existing){
+        if(existing.minimized){
+          restoreWindow(existing.id);
+        } else if(existing.id === activeWindowId){
+          minimizeWindow(existing.id);
+        } else {
+          focusWindow(existing.id);
+        }
+      } else {
+        openApp(appId);
+      }
+    });
+    $taskbarApps.appendChild(el);
+  });
+  updateTaskbarState();
+}
+renderTaskbarApps();
+
+function updateTaskbarState(){
+  $taskbarApps.querySelectorAll('.taskbar-app').forEach(function(el){
+    const appId = el.dataset.appId;
+    const win = windows.find(function(w){return w.appId === appId});
+    el.classList.remove('active','minimized');
+    if(win){
+      if(win.minimized){
+        el.classList.add('minimized');
+      } else {
+        el.classList.add('active');
+      }
+    }
+  });
+  /* Add non-pinned open windows */
+  const existing = new Set();
+  $taskbarApps.querySelectorAll('.taskbar-app').forEach(function(el){existing.add(el.dataset.appId)});
+  windows.forEach(function(win){
+    if(!existing.has(win.appId)){
+      const app = APPS.find(function(a){return a.id === win.appId});
+      if(!app) return;
+      let el = $taskbarApps.querySelector('[data-app-id="' + win.appId + '"]');
+      if(!el){
+        el = document.createElement('div');
+        el.className = 'taskbar-app' + (win.minimized ? ' minimized' : ' active');
+        el.dataset.appId = win.appId;
+        el.innerHTML = '<i class="' + app.icon + '"></i>';
+        el.addEventListener('click', function(e){
+          e.stopPropagation();
+          closeAllPanels();
+          if(win.minimized) restoreWindow(win.id);
+          else if(win.id === activeWindowId) minimizeWindow(win.id);
+          else focusWindow(win.id);
+        });
+        $taskbarApps.appendChild(el);
+      }
+    }
+  });
+}
+
+/* ==== WINDOW MANAGEMENT ==== */
+let winIdCounter = 0;
+
+function createWindow(appId, title, iconClass, opts){
+  opts = opts || {};
+  const id = 'win_' + (++winIdCounter);
+  const vw = $desktop.offsetWidth;
+  const vh = $desktop.offsetHeight;
+  const w = opts.width || Math.min(800, vw - 40);
+  const h = opts.height || Math.min(550, vh - 40);
+  const x = opts.x !== undefined ? opts.x : Math.max(20, (vw - w) / 2 + (windows.length * 26) % 120);
+  const y = opts.y !== undefined ? opts.y : Math.max(20, (vh - h) / 2 + (windows.length * 26) % 80);
+
+  const winObj = {id:id, appId:appId, title:title, x:x, y:y, w:w, h:h, maximized:false, minimized:false};
+  windows.push(winObj);
+
+  const el = document.createElement('div');
+  el.className = 'window opening focused';
+  el.id = id;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.width = w + 'px';
+  el.style.height = h + 'px';
+  el.style.zIndex = ++windowZ;
+  el.innerHTML =
+    '<div class="resize-handle resize-n"></div>' +
+    '<div class="resize-handle resize-s"></div>' +
+    '<div class="resize-handle resize-e"></div>' +
+    '<div class="resize-handle resize-w"></div>' +
+    '<div class="resize-handle resize-ne"></div>' +
+    '<div class="resize-handle resize-nw"></div>' +
+    '<div class="resize-handle resize-se"></div>' +
+    '<div class="resize-handle resize-sw"></div>' +
+    '<div class="window-header">' +
+      '<i class="window-icon ' + iconClass + '"></i>' +
+      '<div class="window-title">' + title + '</div>' +
+      '<div class="win-controls">' +
+        '<div class="win-btn minimize" title="Minimize"><i class="fas fa-minus"></i></div>' +
+        '<div class="win-btn maximize" title="Maximize"><i class="far fa-square"></i></div>' +
+        '<div class="win-btn close" title="Close"><i class="fas fa-times"></i></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="window-body"></div>';
+
+  $windowContainer.appendChild(el);
+
+  /* Remove opening animation class */
+  setTimeout(function(){el.classList.remove('opening')}, 200);
+
+  /* Header drag */
+  const header = el.querySelector('.window-header');
+  header.addEventListener('mousedown', function(e){
+    if(e.target.closest('.win-controls')) return;
+    startDrag(e, winObj, el);
+  });
+  header.addEventListener('touchstart', function(e){
+    if(e.target.closest('.win-controls')) return;
+    startDragTouch(e, winObj, el);
+  }, {passive:false});
+
+  /* Double-click header to maximize */
+  header.addEventListener('dblclick', function(e){
+    if(e.target.closest('.win-controls')) return;
+    toggleMaximize(id);
+  });
+
+  /* Window controls */
+  el.querySelector('.win-btn.minimize').addEventListener('click', function(){minimizeWindow(id)});
+  el.querySelector('.win-btn.maximize').addEventListener('click', function(){toggleMaximize(id)});
+  el.querySelector('.win-btn.close').addEventListener('click', function(){closeWindow(id)});
+
+  /* Focus on click */
+  el.addEventListener('mousedown', function(){focusWindow(id)});
+  el.addEventListener('touchstart', function(){focusWindow(id)}, {passive:true});
+
+  /* Resize handles */
+  el.querySelectorAll('.resize-handle').forEach(function(handle){
+    handle.addEventListener('mousedown', function(e){startResize(e, winObj, el, handle)});
+    handle.addEventListener('touchstart', function(e){startResizeTouch(e, winObj, el, handle)}, {passive:false});
+  });
+
+  focusWindow(id);
+  updateTaskbarState();
+
+  return {id:id, el:el, body:el.querySelector('.window-body'), winObj:winObj};
+}
+
+function focusWindow(id){
+  activeWindowId = id;
+  document.querySelectorAll('.window').forEach(function(w){w.classList.remove('focused')});
+  const el = document.getElementById(id);
+  if(el){
+    el.classList.add('focused');
+    el.style.zIndex = ++windowZ;
+  }
+}
+
+function minimizeWindow(id){
+  const w = windows.find(function(w){return w.id === id});
+  if(!w) return;
+  w.minimized = true;
+  const el = document.getElementById(id);
+  if(el) el.classList.add('minimized');
+  if(activeWindowId === id) activeWindowId = null;
+  updateTaskbarState();
+}
+
+function restoreWindow(id){
+  const w = windows.find(function(w){return w.id === id});
+  if(!w) return;
+  w.minimized = false;
+  const el = document.getElementById(id);
+  if(el) el.classList.remove('minimized');
+  focusWindow(id);
+  updateTaskbarState();
+}
+
+function toggleMaximize(id){
+  const w = windows.find(function(w){return w.id === id});
+  if(!w) return;
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(w.maximized){
+    w.maximized = false;
+    el.classList.remove('maximized');
+    el.style.left = w.x + 'px';
+    el.style.top = w.y + 'px';
+    el.style.width = w.w + 'px';
+    el.style.height = w.h + 'px';
+    el.querySelector('.win-btn.maximize i').className = 'far fa-square';
+  } else {
+    w.maximized = true;
+    el.classList.add('maximized');
+    el.querySelector('.win-btn.maximize i').className = 'far fa-clone';
+  }
+}
+
+function closeWindow(id){
+  const idx = windows.findIndex(function(w){return w.id === id});
+  if(idx === -1) return;
+  windows.splice(idx, 1);
+  const el = document.getElementById(id);
+  if(el) el.remove();
+  if(activeWindowId === id) activeWindowId = null;
+  updateTaskbarState();
+}
+
+/* ---- Drag ---- */
+function startDrag(e, winObj, el){
+  if(winObj.maximized) return;
+  e.preventDefault();
+  dragState = {winObj:winObj, el:el, startX:e.clientX, startY:e.clientY, origX:winObj.x, origY:winObj.y};
+}
+function startDragTouch(e, winObj, el){
+  if(winObj.maximized) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  dragState = {winObj:winObj, el:el, startX:t.clientX, startY:t.clientY, origX:winObj.x, origY:winObj.y, touch:true};
+}
+document.addEventListener('mousemove', function(e){
+  if(!dragState || dragState.touch) return;
+  const dx = e.clientX - dragState.startX;
+  const dy = e.clientY - dragState.startY;
+  dragState.winObj.x = dragState.origX + dx;
+  dragState.winObj.y = Math.max(0, dragState.origY + dy);
+  dragState.el.style.left = dragState.winObj.x + 'px';
+  dragState.el.style.top = dragState.winObj.y + 'px';
+});
+document.addEventListener('touchmove', function(e){
+  if(!dragState || !dragState.touch) return;
+  const t = e.touches[0];
+  const dx = t.clientX - dragState.startX;
+  const dy = t.clientY - dragState.startY;
+  dragState.winObj.x = dragState.origX + dx;
+  dragState.winObj.y = Math.max(0, dragState.origY + dy);
+  dragState.el.style.left = dragState.winObj.x + 'px';
+  dragState.el.style.top = dragState.winObj.y + 'px';
+}, {passive:false});
+document.addEventListener('mouseup', function(){dragState = null});
+document.addEventListener('touchend', function(){dragState = null});
+
+/* ---- Resize ---- */
+function getResizeDir(handle){
+  const cls = handle.className;
+  if(cls.indexOf('resize-se') > -1) return 'se';
+  if(cls.indexOf('resize-sw') > -1) return 'sw';
+  if(cls.indexOf('resize-ne') > -1) return 'ne';
+  if(cls.indexOf('resize-nw') > -1) return 'nw';
+  if(cls.indexOf('resize-n') > -1) return 'n';
+  if(cls.indexOf('resize-s') > -1) return 's';
+  if(cls.indexOf('resize-e') > -1) return 'e';
+  if(cls.indexOf('resize-w') > -1) return 'w';
+  return '';
+}
+function startResize(e, winObj, el, handle){
+  if(winObj.maximized) return;
+  e.preventDefault(); e.stopPropagation();
+  resizeState = {winObj:winObj, el:el, dir:getResizeDir(handle), startX:e.clientX, startY:e.clientY, origX:winObj.x, origY:winObj.y, origW:winObj.w, origH:winObj.h};
+}
+function startResizeTouch(e, winObj, el, handle){
+  if(winObj.maximized) return;
+  e.preventDefault(); e.stopPropagation();
+  const t = e.touches[0];
+  resizeState = {winObj:winObj, el:el, dir:getResizeDir(handle), startX:t.clientX, startY:t.clientY, origX:winObj.x, origY:winObj.y, origW:winObj.w, origH:winObj.h, touch:true};
+}
+function doResize(cx, cy){
+  if(!resizeState) return;
+  const s = resizeState;
+  const dx = cx - s.startX;
+  const dy = cy - s.startY;
+  let x = s.origX, y = s.origY, w = s.origW, h = s.origH;
+  if(s.dir.indexOf('e') > -1) w = Math.max(320, s.origW + dx);
+  if(s.dir.indexOf('w') > -1){ w = Math.max(320, s.origW - dx); x = s.origX + (s.origW - w); }
+  if(s.dir.indexOf('s') > -1) h = Math.max(200, s.origH + dy);
+  if(s.dir.indexOf('n') > -1){ h = Math.max(200, s.origH - dy); y = s.origY + (s.origH - h); }
+  s.winObj.x = x; s.winObj.y = y; s.winObj.w = w; s.winObj.h = h;
+  s.el.style.left = x + 'px'; s.el.style.top = y + 'px';
+  s.el.style.width = w + 'px'; s.el.style.height = h + 'px';
+}
+document.addEventListener('mousemove', function(e){
+  if(resizeState && !resizeState.touch) doResize(e.clientX, e.clientY);
+});
+document.addEventListener('touchmove', function(e){
+  if(resizeState && resizeState.touch){ doResize(e.touches[0].clientX, e.touches[0].clientY); }
+}, {passive:false});
+document.addEventListener('mouseup', function(){resizeState = null});
+document.addEventListener('touchend', function(){resizeState = null});
+
+/* ==== OPEN APP ==== */
+function openApp(appId){
+  closeAllPanels();
+  /* Check if already open */
+  const existing = windows.find(function(w){return w.appId === appId});
+  if(existing){
+    if(existing.minimized) restoreWindow(existing.id);
+    else focusWindow(existing.id);
+    return;
+  }
+  const app = APPS.find(function(a){return a.id === appId});
+  if(!app) return;
+  const appBuilders = {
+    explorer: buildExplorer,
+    edge: buildEdge,
+    notepad: buildNotepad,
+    calc: buildCalculator,
+    settings: buildSettings,
+    terminal: buildTerminal,
+    photos: buildPhotos,
+    mail: buildMail,
+    calendar: buildCalendar,
+    weather: buildWeather,
+  };
+  const builder = appBuilders[appId] || buildGenericApp;
+  const opts = {};
+  if(appId === 'calc'){ opts.width = 340; opts.height = 500; }
+  const win = createWindow(appId, app.name, app.icon, opts);
+  builder(win.body, app, win);
+}
+
+/* ==== APP BUILDERS ==== */
+
+/* -- FILE EXPLORER -- */
+function buildExplorer(body){
+  const folders = [
+    {name:'Desktop', icon:'fas fa-desktop', files:[
+      {name:'New Document.txt', icon:'fas fa-file-alt', type:'doc'},
+      {name:'Wallpaper.png', icon:'fas fa-file-image', type:'img'},
+      {name:'Screenshot.png', icon:'fas fa-file-image', type:'img'},
+    ]},
+    {name:'Documents', icon:'fas fa-folder', files:[
+      {name:'Report.docx', icon:'fas fa-file-word', type:'doc'},
+      {name:'Budget.xlsx', icon:'fas fa-file-excel', type:'doc'},
+      {name:'Presentation.pptx', icon:'fas fa-file-powerpoint', type:'doc'},
+      {name:'Notes.txt', icon:'fas fa-file-alt', type:'doc'},
+      {name:'Project Plan.pdf', icon:'fas fa-file-pdf', type:'doc'},
+    ]},
+    {name:'Downloads', icon:'fas fa-download', files:[
+      {name:'setup.exe', icon:'fas fa-file', type:'exe'},
+      {name:'archive.zip', icon:'fas fa-file-archive', type:'exe'},
+      {name:'song.mp3', icon:'fas fa-file-audio', type:'img'},
+      {name:'video.mp4', icon:'fas fa-file-video', type:'img'},
+    ]},
+    {name:'Pictures', icon:'fas fa-images', files:[
+      {name:'vacation_01.jpg', icon:'fas fa-file-image', type:'img'},
+      {name:'vacation_02.jpg', icon:'fas fa-file-image', type:'img'},
+      {name:'family.png', icon:'fas fa-file-image', type:'img'},
+      {name:'screenshot.png', icon:'fas fa-file-image', type:'img'},
+    ]},
+    {name:'Music', icon:'fas fa-music', files:[
+      {name:'playlist.m3u', icon:'fas fa-file-audio', type:'img'},
+      {name:'track01.mp3', icon:'fas fa-file-audio', type:'img'},
+      {name:'track02.flac', icon:'fas fa-file-audio', type:'img'},
+    ]},
+    {name:'Videos', icon:'fas fa-video', files:[
+      {name:'recording.mp4', icon:'fas fa-file-video', type:'img'},
+      {name:'tutorial.mkv', icon:'fas fa-file-video', type:'img'},
+    ]},
+  ];
+  let currentFolder = folders[0];
+
+  body.classList.add('explorer-body');
+  body.innerHTML =
+    '<div class="explorer-toolbar">' +
+      '<button><i class="fas fa-arrow-left"></i></button>' +
+      '<button><i class="fas fa-arrow-right"></i></button>' +
+      '<button><i class="fas fa-arrow-up"></i></button>' +
+      '<input class="explorer-address" value="C:\\Users\\User\\' + currentFolder.name + '">' +
+    '</div>' +
+    '<div class="explorer-content">' +
+      '<div class="explorer-sidebar"></div>' +
+      '<div class="explorer-files"></div>' +
+    '</div>';
+
+  const sidebar = body.querySelector('.explorer-sidebar');
+  const filesArea = body.querySelector('.explorer-files');
+  const address = body.querySelector('.explorer-address');
+
+  function renderSidebar(){
+    let html = '';
+    folders.forEach(function(f, i){
+      html += '<div class="explorer-sidebar-item' + (f === currentFolder ? ' active' : '') + '" data-idx="' + i + '">';
+      html += '<i class="' + f.icon + '"></i>' + f.name + '</div>';
+    });
+    sidebar.innerHTML = html;
+    sidebar.querySelectorAll('.explorer-sidebar-item').forEach(function(el){
+      el.addEventListener('click', function(){
+        currentFolder = folders[parseInt(el.dataset.idx)];
+        renderSidebar();
+        renderFiles();
+        address.value = 'C:\\Users\\User\\' + currentFolder.name;
+      });
+    });
+  }
+  function renderFiles(){
+    let html = '';
+    currentFolder.files.forEach(function(f){
+      html += '<div class="explorer-file type-' + f.type + '">';
+      html += '<i class="' + f.icon + '"></i><span>' + f.name + '</span></div>';
+    });
+    filesArea.innerHTML = html;
+  }
+  renderSidebar();
+  renderFiles();
+}
+
+/* -- EDGE -- */
+function buildEdge(body){
+  body.classList.add('edge-body');
+  body.innerHTML =
+    '<div class="edge-toolbar">' +
+      '<button><i class="fas fa-arrow-left"></i></button>' +
+      '<button><i class="fas fa-arrow-right"></i></button>' +
+      '<button><i class="fas fa-redo"></i></button>' +
+      '<input class="edge-url" value="edge://newtab" placeholder="Search or enter web address">' +
+      '<button><i class="fas fa-star"></i></button>' +
+      '<button><i class="fas fa-ellipsis-h"></i></button>' +
+    '</div>' +
+    '<div class="edge-content">' +
+      '<div class="edge-logo"><i class="fab fa-edge"></i></div>' +
+      '<div class="edge-search-wrap">' +
+        '<input class="edge-search-input" type="text" placeholder="Search the web">' +
+        '<button class="edge-search-btn"><i class="fas fa-search"></i></button>' +
+      '</div>' +
+      '<div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;justify-content:center">' +
+        '<div style="width:100px;height:80px;background:#2d2d2d;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer"><i class="fab fa-youtube" style="font-size:24px;color:#ff0000"></i><span style="font-size:11px;color:#aaa">YouTube</span></div>' +
+        '<div style="width:100px;height:80px;background:#2d2d2d;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer"><i class="fab fa-github" style="font-size:24px;color:#fff"></i><span style="font-size:11px;color:#aaa">GitHub</span></div>' +
+        '<div style="width:100px;height:80px;background:#2d2d2d;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer"><i class="fab fa-twitter" style="font-size:24px;color:#1da1f2"></i><span style="font-size:11px;color:#aaa">Twitter</span></div>' +
+        '<div style="width:100px;height:80px;background:#2d2d2d;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer"><i class="fab fa-reddit" style="font-size:24px;color:#ff4500"></i><span style="font-size:11px;color:#aaa">Reddit</span></div>' +
+      '</div>' +
+    '</div>';
+  body.querySelector('.edge-content').style.background = '#1a1a1a';
+  body.querySelector('.edge-toolbar').style.background = '#2d2d2d';
+  body.querySelector('.edge-toolbar').style.borderColor = '#404040';
+  body.querySelector('.edge-url').style.background = '#3d3d3d';
+  body.querySelector('.edge-url').style.color = '#fff';
+  body.querySelector('.edge-url').style.borderColor = '#555';
+  body.querySelectorAll('.edge-toolbar button').forEach(function(b){b.style.color = '#ccc'});
+}
+
+/* -- NOTEPAD -- */
+function buildNotepad(body){
+  body.classList.add('notepad-body');
+  body.innerHTML =
+    '<div class="notepad-menu">' +
+      '<span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Help</span>' +
+    '</div>' +
+    '<textarea class="notepad-textarea" placeholder="Start typing..." spellcheck="false"></textarea>';
+}
+
+/* -- CALCULATOR -- */
+function buildCalculator(body){
+  body.classList.add('calc-body');
+  let expression = '';
+  let display = '0';
+  let newNumber = true;
+
+  body.innerHTML =
+    '<div class="calc-display">' +
+      '<div class="calc-expression"></div>' +
+      '<div class="calc-result">0</div>' +
+    '</div>' +
+    '<div class="calc-buttons"></div>';
+
+  const $expr = body.querySelector('.calc-expression');
+  const $result = body.querySelector('.calc-result');
+  const $buttons = body.querySelector('.calc-buttons');
+
+  const layout = [
+    ['%','fn'],['CE','fn'],['C','fn'],['⌫','fn'],
+    ['⅟x','fn'],['x²','fn'],['√','fn'],['÷','op'],
+    ['7','num'],['8','num'],['9','num'],['×','op'],
+    ['4','num'],['5','num'],['6','num'],['−','op'],
+    ['1','num'],['2','num'],['3','num'],['+','op'],
+    ['±','fn'],['0','num'],['.','num'],['=','eq'],
+  ];
+
+  layout.forEach(function(item){
+    const btn = document.createElement('div');
+    btn.className = 'calc-btn ' + item[1];
+    btn.textContent = item[0];
+    btn.addEventListener('click', function(){handleCalcBtn(item[0])});
+    $buttons.appendChild(btn);
+  });
+
+  function updateDisplay(){
+    $expr.textContent = expression;
+    $result.textContent = display;
+  }
+
+  function handleCalcBtn(val){
+    if(val >= '0' && val <= '9'){
+      if(newNumber){ display = val; newNumber = false; }
+      else display += val;
+    } else if(val === '.'){
+      if(newNumber){ display = '0.'; newNumber = false; }
+      else if(display.indexOf('.') === -1) display += '.';
+    } else if(val === 'C'){
+      expression = ''; display = '0'; newNumber = true;
+    } else if(val === 'CE'){
+      display = '0'; newNumber = true;
+    } else if(val === '⌫'){
+      display = display.length > 1 ? display.slice(0,-1) : '0';
+    } else if(val === '±'){
+      display = display.charAt(0) === '-' ? display.slice(1) : '-' + display;
+    } else if(val === '⅟x'){
+      const n = parseFloat(display);
+      display = n !== 0 ? String(1/n) : 'Error';
+      newNumber = true;
+    } else if(val === 'x²'){
+      const n = parseFloat(display);
+      display = String(n*n);
+      newNumber = true;
+    } else if(val === '√'){
+      const n = parseFloat(display);
+      display = n >= 0 ? String(Math.sqrt(n)) : 'Error';
+      newNumber = true;
+    } else if(val === '%'){
+      display = String(parseFloat(display)/100);
+      newNumber = true;
+    } else if(['+','−','×','÷'].indexOf(val) > -1){
+      expression = display + ' ' + val + ' ';
+      newNumber = true;
+    } else if(val === '='){
+      if(expression){
+        try{
+          const parts = expression.trim().split(' ');
+          const a = parseFloat(parts[0]);
+          const op = parts[1];
+          const b = parseFloat(display);
+          let result;
+          if(op === '+') result = a + b;
+          else if(op === '−') result = a - b;
+          else if(op === '×') result = a * b;
+          else if(op === '÷') result = b !== 0 ? a / b : 'Error';
+          display = String(result);
+          if(display.length > 12) display = parseFloat(display).toPrecision(10);
+          expression = '';
+        } catch(ex){ display = 'Error'; }
+      }
+      newNumber = true;
+    }
+    updateDisplay();
+  }
+}
+
+/* -- SETTINGS -- */
+function buildSettings(body){
+  body.classList.add('settings-body');
+  const categories = [
+    {name:'System', icon:'fas fa-laptop'},
+    {name:'Devices', icon:'fas fa-print'},
+    {name:'Phone', icon:'fas fa-mobile-alt'},
+    {name:'Network', icon:'fas fa-wifi'},
+    {name:'Personalization', icon:'fas fa-palette'},
+    {name:'Apps', icon:'fas fa-th'},
+    {name:'Accounts', icon:'fas fa-user'},
+    {name:'Time & Language', icon:'fas fa-clock'},
+    {name:'Gaming', icon:'fab fa-xbox'},
+    {name:'Accessibility', icon:'fas fa-universal-access'},
+    {name:'Privacy', icon:'fas fa-lock'},
+    {name:'Update & Security', icon:'fas fa-sync-alt'},
+  ];
+
+  let current = categories[0];
+
+  body.innerHTML =
+    '<div class="settings-sidebar">' +
+      '<input class="settings-search" placeholder="Find a setting">' +
+      '<div class="settings-nav"></div>' +
+    '</div>' +
+    '<div class="settings-content"></div>';
+
+  const nav = body.querySelector('.settings-nav');
+  const content = body.querySelector('.settings-content');
+
+  function renderNav(){
+    let html = '';
+    categories.forEach(function(c, i){
+      html += '<div class="settings-nav-item' + (c === current ? ' active' : '') + '" data-idx="' + i + '">';
+      html += '<i class="' + c.icon + '"></i><span>' + c.name + '</span></div>';
+    });
+    nav.innerHTML = html;
+    nav.querySelectorAll('.settings-nav-item').forEach(function(el){
+      el.addEventListener('click', function(){
+        current = categories[parseInt(el.dataset.idx)];
+        renderNav();
+        renderContent();
+      });
+    });
+  }
+
+  function renderContent(){
+    let html = '<h2>' + current.name + '</h2>';
+    if(current.name === 'System'){
+      html += '<div class="settings-section"><h3>Display</h3>' +
+        '<div class="settings-row"><label>Night light</label><div class="toggle-switch" data-toggle></div></div>' +
+        '<div class="settings-row"><label>HDR</label><div class="toggle-switch" data-toggle></div></div>' +
+        '</div>';
+      html += '<div class="settings-section"><h3>Sound</h3>' +
+        '<div class="settings-row"><label>Spatial sound</label><div class="toggle-switch on" data-toggle></div></div>' +
+        '</div>';
+      html += '<div class="settings-section"><h3>Notifications</h3>' +
+        '<div class="settings-row"><label>Get notifications</label><div class="toggle-switch on" data-toggle></div></div>' +
+        '<div class="settings-row"><label>Show on lock screen</label><div class="toggle-switch on" data-toggle></div></div>' +
+        '</div>';
+    } else if(current.name === 'Personalization'){
+      html += '<div class="settings-section"><h3>Background</h3>' +
+        '<div class="settings-row"><label>Solid color background</label><div class="toggle-switch" data-toggle></div></div>' +
+        '</div>';
+      html += '<div class="settings-section"><h3>Colors</h3>' +
+        '<div class="settings-row"><label>Transparency effects</label><div class="toggle-switch on" data-toggle></div></div>' +
+        '<div class="settings-row"><label>Accent color on title bars</label><div class="toggle-switch on" data-toggle></div></div>' +
+        '</div>';
+    } else {
+      html += '<div class="settings-section"><h3>General</h3>' +
+        '<div class="settings-row"><label>Enable ' + current.name + '</label><div class="toggle-switch on" data-toggle></div></div>' +
+        '<div class="settings-row"><label>Show notifications</label><div class="toggle-switch on" data-toggle></div></div>' +
+        '</div>';
+    }
+    content.innerHTML = html;
+    content.querySelectorAll('[data-toggle]').forEach(function(el){
+      el.addEventListener('click', function(){el.classList.toggle('on')});
+    });
+  }
+
+  renderNav();
+  renderContent();
+}
+
+/* -- TERMINAL -- */
+function buildTerminal(body){
+  body.classList.add('terminal-body');
+  const lines = [
+    {type:'output', text:'Windows PowerShell'},
+    {type:'output', text:'Copyright (C) Microsoft Corporation. All rights reserved.\n'},
+    {type:'output', text:'Try the new cross-platform PowerShell https://aka.ms/pscore6\n'},
+  ];
+
+  function render(){
+    let html = '';
+    lines.forEach(function(l){
+      html += '<div class="output">' + escapeHtml(l.text) + '</div>';
+    });
+    html += '<div class="terminal-input-line">' +
+      '<span class="prompt">PS</span> <span class="path">C:\\Users\\User&gt;</span> ' +
+      '<input class="terminal-input" type="text" autofocus spellcheck="false">' +
+    '</div>';
+    body.innerHTML = html;
+    const input = body.querySelector('.terminal-input');
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){
+        const cmd = input.value.trim();
+        if(cmd){
+          lines.push({type:'output', text:'PS C:\\Users\\User> ' + cmd});
+          const output = processCommand(cmd);
+          if(output) lines.push({type:'output', text:output});
+        }
+        render();
+        body.scrollTop = body.scrollHeight;
+      }
+    });
+    setTimeout(function(){input.focus()}, 50);
+  }
+
+  function processCommand(cmd){
+    const lower = cmd.toLowerCase();
+    if(lower === 'cls' || lower === 'clear'){ lines.length = 0; return ''; }
+    if(lower === 'dir' || lower === 'ls'){
+      return '    Directory: C:\\Users\\User\n\nMode      LastWriteTime     Length Name\n----      -------------     ------ ----\nd-----    2/18/2026  10:30          Desktop\nd-----    2/18/2026  10:30          Documents\nd-----    2/18/2026  10:30          Downloads\nd-----    2/18/2026  10:30          Pictures\nd-----    2/18/2026  10:30          Videos';
+    }
+    if(lower === 'whoami') return 'user';
+    if(lower === 'hostname') return 'DESKTOP-WIN10';
+    if(lower === 'date') return new Date().toString();
+    if(lower === 'echo hello' || lower === 'echo "hello"') return 'hello';
+    if(lower.startsWith('echo ')) return cmd.slice(5);
+    if(lower === 'help') return 'Available commands: dir, ls, cls, clear, whoami, hostname, date, echo, help, exit';
+    if(lower === 'exit') return 'Use the X button to close this window.';
+    if(lower === 'ipconfig') return '\nWindows IP Configuration\n\nEthernet adapter Ethernet:\n   Connection-specific DNS Suffix: localdomain\n   IPv4 Address. . . . . . . : 192.168.1.100\n   Subnet Mask . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . : 192.168.1.1';
+    if(lower === 'systeminfo') return 'Host Name:         DESKTOP-WIN10\nOS Name:           Windows 10 Pro\nOS Version:        10.0.19045\nSystem Type:       x64-based PC\nProcessor:         Virtual CPU\nTotal Physical Memory: 8,192 MB';
+    return "'" + cmd.split(' ')[0] + "' is not recognized as an internal or external command,\noperable program or batch file.";
+  }
+
+  function escapeHtml(str){
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+  }
+
+  render();
+}
+
+/* -- PHOTOS -- */
+function buildPhotos(body){
+  body.classList.add('photos-body');
+  const colors = ['#e81123','#0078d4','#107c10','#ca5010','#881798','#008272','#f4c430','#6b3a2a','#4a90d9','#2ecc71','#e74c3c','#9b59b6'];
+  let html = '';
+  for(let i = 0; i < 12; i++){
+    const bg = colors[i % colors.length];
+    html += '<div class="photo-thumb" style="background:' + bg + ';display:flex;align-items:center;justify-content:center">';
+    html += '<i class="fas fa-image" style="font-size:28px;color:rgba(255,255,255,0.4);z-index:1"></i></div>';
+  }
+  body.innerHTML = html;
+}
+
+/* -- MAIL -- */
+function buildMail(body){
+  body.style.background = '#f3f3f3';
+  body.style.display = 'flex';
+  body.innerHTML =
+    '<div style="width:240px;background:#0078d4;padding:16px;color:#fff;overflow-y:auto;flex-shrink:0">' +
+      '<div style="font-size:18px;font-weight:600;margin-bottom:20px"><i class="fas fa-envelope"></i>&nbsp; Mail</div>' +
+      '<div style="padding:8px 12px;background:rgba(255,255,255,0.15);border-radius:4px;margin-bottom:8px;cursor:pointer;font-size:13px"><i class="fas fa-inbox"></i>&nbsp; Inbox <span style="float:right;background:rgba(255,255,255,0.3);padding:1px 6px;border-radius:10px;font-size:11px">3</span></div>' +
+      '<div style="padding:8px 12px;cursor:pointer;font-size:13px;border-radius:4px"><i class="fas fa-paper-plane"></i>&nbsp; Sent</div>' +
+      '<div style="padding:8px 12px;cursor:pointer;font-size:13px;border-radius:4px"><i class="fas fa-file"></i>&nbsp; Drafts</div>' +
+      '<div style="padding:8px 12px;cursor:pointer;font-size:13px;border-radius:4px"><i class="fas fa-trash"></i>&nbsp; Trash</div>' +
+    '</div>' +
+    '<div style="flex:1;padding:20px;overflow-y:auto">' +
+      '<div style="font-size:20px;color:#222;margin-bottom:16px;font-weight:300">Inbox</div>' +
+      '<div style="background:#fff;border:1px solid #e0e0e0;border-radius:4px;margin-bottom:6px;padding:14px;cursor:pointer">' +
+        '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:600;color:#222;font-size:13px">Microsoft Account</span><span style="font-size:11px;color:#888">Today</span></div>' +
+        '<div style="font-size:12px;color:#555">Welcome to your new Windows device!</div>' +
+      '</div>' +
+      '<div style="background:#fff;border:1px solid #e0e0e0;border-radius:4px;margin-bottom:6px;padding:14px;cursor:pointer">' +
+        '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:600;color:#222;font-size:13px">Windows Security</span><span style="font-size:11px;color:#888">Yesterday</span></div>' +
+        '<div style="font-size:12px;color:#555">Your device is protected. No threats found.</div>' +
+      '</div>' +
+      '<div style="background:#fff;border:1px solid #e0e0e0;border-radius:4px;margin-bottom:6px;padding:14px;cursor:pointer">' +
+        '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:600;color:#222;font-size:13px">OneDrive</span><span style="font-size:11px;color:#888">2 days ago</span></div>' +
+        '<div style="font-size:12px;color:#555">Your files are synced and ready to go.</div>' +
+      '</div>' +
+    '</div>';
+}
+
+/* -- CALENDAR -- */
+function buildCalendar(body){
+  body.style.background = '#fff';
+  body.style.padding = '20px';
+  body.style.overflow = 'auto';
+  const now = new Date();
+  const month = now.getMonth();
+  const year = now.getFullYear();
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const firstDay = new Date(year, month, 1).getDay();
+
+  let html = '<div style="text-align:center;margin-bottom:16px">';
+  html += '<div style="font-size:22px;font-weight:300;color:#222">' + months[month] + ' ' + year + '</div></div>';
+  html += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center">';
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(function(d){
+    html += '<div style="padding:8px;font-size:12px;color:#888;font-weight:600">' + d + '</div>';
+  });
+  for(let i = 0; i < firstDay; i++){
+    html += '<div></div>';
+  }
+  for(let d = 1; d <= daysInMonth; d++){
+    const isToday = d === now.getDate();
+    const style = isToday ? 'background:var(--accent);color:#fff;border-radius:50%;' : 'color:#333;';
+    html += '<div style="padding:8px;font-size:13px;cursor:pointer;' + style + '">' + d + '</div>';
+  }
+  html += '</div>';
+  body.innerHTML = html;
+}
+
+/* -- WEATHER -- */
+function buildWeather(body){
+  body.style.background = 'linear-gradient(135deg,#1a73e8,#4fc3f7)';
+  body.style.color = '#fff';
+  body.style.display = 'flex';
+  body.style.flexDirection = 'column';
+  body.style.alignItems = 'center';
+  body.style.justifyContent = 'center';
+  body.style.padding = '30px';
+  body.style.textAlign = 'center';
+  body.innerHTML =
+    '<i class="fas fa-cloud-sun" style="font-size:64px;margin-bottom:16px"></i>' +
+    '<div style="font-size:56px;font-weight:200;margin-bottom:8px">72°</div>' +
+    '<div style="font-size:18px;margin-bottom:4px">Partly Cloudy</div>' +
+    '<div style="font-size:13px;opacity:0.8">H: 78° &nbsp; L: 64°</div>' +
+    '<div style="display:flex;gap:24px;margin-top:30px">' +
+      '<div style="text-align:center"><div style="font-size:12px;opacity:0.7">Wed</div><i class="fas fa-sun" style="font-size:20px;margin:6px 0"></i><div style="font-size:13px">76°</div></div>' +
+      '<div style="text-align:center"><div style="font-size:12px;opacity:0.7">Thu</div><i class="fas fa-cloud" style="font-size:20px;margin:6px 0"></i><div style="font-size:13px">68°</div></div>' +
+      '<div style="text-align:center"><div style="font-size:12px;opacity:0.7">Fri</div><i class="fas fa-cloud-rain" style="font-size:20px;margin:6px 0"></i><div style="font-size:13px">61°</div></div>' +
+      '<div style="text-align:center"><div style="font-size:12px;opacity:0.7">Sat</div><i class="fas fa-sun" style="font-size:20px;margin:6px 0"></i><div style="font-size:13px">74°</div></div>' +
+      '<div style="text-align:center"><div style="font-size:12px;opacity:0.7">Sun</div><i class="fas fa-cloud-sun" style="font-size:20px;margin:6px 0"></i><div style="font-size:13px">70°</div></div>' +
+    '</div>';
+}
+
+/* -- GENERIC APP (for apps without custom UI) -- */
+function buildGenericApp(body, app){
+  body.style.display = 'flex';
+  body.style.flexDirection = 'column';
+  body.style.alignItems = 'center';
+  body.style.justifyContent = 'center';
+  body.style.background = '#f3f3f3';
+  body.style.color = '#333';
+  body.innerHTML =
+    '<i class="' + app.icon + '" style="font-size:48px;color:var(--accent);margin-bottom:16px"></i>' +
+    '<div style="font-size:20px;font-weight:300;margin-bottom:8px">' + app.name + '</div>' +
+    '<div style="font-size:13px;color:#888">This app is available in the full launcher</div>';
+}
+
+/* ==== KEYBOARD SHORTCUTS ==== */
+document.addEventListener('keydown', function(e){
+  /* Win key (Meta) - toggle start */
+  if(e.key === 'Meta'){ e.preventDefault(); toggleStartMenu(); }
+  /* Escape - close panels */
+  if(e.key === 'Escape'){
+    if(startMenuOpen || searchOpen || actionCenterOpen) closeAllPanels();
+    else hideContextMenu();
+  }
+});
+
+/* ==== PREVENT DEFAULT BEHAVIORS ==== */
+document.addEventListener('contextmenu', function(e){
+  if(!e.target.closest('#desktop')) e.preventDefault();
+});
+
+/* ==== INITIAL CLOCK UPDATE ==== */
+updateClock();
+
+/* ============================================================
+   ADVANCED FEATURES: RECYCLE BIN, WIN+R, WORKSPACES, MAP DRIVE,
+   THEME ENGINE, VERTICAL TASKBAR, UNIVERSAL SEARCH, GIT BADGES
+   ============================================================ */
+
+/* ---- Recycle Bin State ---- */
+var recycleBin = [
+  {name:'old_notes.txt', icon:'fas fa-file-alt', deleted:'2/17/2026'},
+  {name:'backup.zip', icon:'fas fa-file-archive', deleted:'2/16/2026'},
+  {name:'draft.docx', icon:'fas fa-file-word', deleted:'2/15/2026'},
+];
+
+APPS.push({id:'recycle', name:'Recycle Bin', icon:'fas fa-trash-alt', tileColor:'#555', category:'System'});
+
+/* ---- Build Recycle Bin App ---- */
+function buildRecycleBin(body){
+  body.classList.add('recycle-body');
+  function render(){
+    var tbHtml = '<div class="recycle-toolbar">' +
+      '<button id="recycleRestore"><i class="fas fa-undo"></i> Restore</button>' +
+      '<button class="danger" id="recycleEmpty"><i class="fas fa-trash"></i> Empty Recycle Bin</button>' +
+      '<span style="flex:1"></span>' +
+      '<span style="font-size:11px;color:#888">' + recycleBin.length + ' item(s)</span>' +
+    '</div>';
+    var itemsHtml;
+    if(recycleBin.length === 0){
+      itemsHtml = '<div class="recycle-empty"><i class="fas fa-trash-alt"></i><span>Recycle Bin is empty</span></div>';
+    } else {
+      itemsHtml = '<div class="recycle-items">';
+      recycleBin.forEach(function(f, i){
+        itemsHtml += '<div class="recycle-item" data-idx="' + i + '"><i class="' + f.icon + '"></i><span>' + f.name + '</span></div>';
+      });
+      itemsHtml += '</div>';
+    }
+    body.innerHTML = tbHtml + itemsHtml;
+    body.querySelectorAll('.recycle-item').forEach(function(el){
+      el.addEventListener('click', function(){
+        body.querySelectorAll('.recycle-item').forEach(function(r){r.classList.remove('selected')});
+        el.classList.add('selected');
+      });
+    });
+    var emptyBtn = body.querySelector('#recycleEmpty');
+    if(emptyBtn){
+      emptyBtn.addEventListener('click', function(){
+        showModal('Are you sure you want to permanently delete all items?', function(){
+          recycleBin.length = 0;
+          render();
+          updateRecycleBinIcon();
+        });
+      });
+    }
+    var restoreBtn = body.querySelector('#recycleRestore');
+    if(restoreBtn){
+      restoreBtn.addEventListener('click', function(){
+        var sel = body.querySelector('.recycle-item.selected');
+        if(sel){
+          var idx = parseInt(sel.dataset.idx);
+          recycleBin.splice(idx, 1);
+          render();
+          updateRecycleBinIcon();
+        }
+      });
+    }
+  }
+  render();
+}
+
+function updateRecycleBinIcon(){
+  var icon = document.querySelector('.desktop-icon[data-app-id="recycle"] i');
+  if(icon){
+    icon.className = recycleBin.length > 0 ? 'fas fa-trash-alt' : 'fas fa-trash';
+  }
+}
+
+/* ---- Custom Modal (replacement for confirm/alert) ---- */
+function showModal(message, onConfirm){
+  var overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = '<div class="modal-box"><div class="modal-msg">' + message + '</div>' +
+    '<div class="modal-btns"><button class="primary modal-yes">Yes</button><button class="modal-no">No</button></div></div>';
+  document.body.appendChild(overlay);
+  overlay.querySelector('.modal-yes').addEventListener('click', function(){ overlay.remove(); if(onConfirm) onConfirm(); });
+  overlay.querySelector('.modal-no').addEventListener('click', function(){ overlay.remove(); });
+}
+
+/* ---- Patch openApp for recycle bin ---- */
+var _origOpenApp = openApp;
+openApp = function(appId){
+  if(appId === 'recycle'){
+    closeAllPanels();
+    var existing = windows.find(function(w){return w.appId === 'recycle'});
+    if(existing){
+      if(existing.minimized) restoreWindow(existing.id);
+      else focusWindow(existing.id);
+      return;
+    }
+    var app = APPS.find(function(a){return a.id === 'recycle'});
+    var win = createWindow('recycle', 'Recycle Bin', 'fas fa-trash-alt', {});
+    buildRecycleBin(win.body);
+    return;
+  }
+  _origOpenApp(appId);
+};
+
+/* ---- Re-render desktop icons with right-click & recycle support ---- */
+$desktopIcons.innerHTML = '';
+DESKTOP_ICONS.forEach(function(item){
+  var el = document.createElement('div');
+  el.className = 'desktop-icon';
+  el.dataset.appId = item.id;
+  el.innerHTML = '<i class="' + item.icon + '"></i><span>' + item.name + '</span>';
+  el.addEventListener('click', function(e){
+    e.stopPropagation();
+    document.querySelectorAll('.desktop-icon').forEach(function(d){d.classList.remove('selected')});
+    el.classList.add('selected');
+    selectedDesktopIcon = item.id;
+  });
+  el.addEventListener('dblclick', function(e){
+    e.stopPropagation();
+    openApp(item.id);
+  });
+  var lastTap = 0;
+  el.addEventListener('touchend', function(e){
+    var now = Date.now();
+    if(now - lastTap < 350){ e.preventDefault(); openApp(item.id); }
+    lastTap = now;
+  });
+  /* Right-click context menu on icons */
+  el.addEventListener('contextmenu', function(e){
+    e.preventDefault(); e.stopPropagation();
+    var menuItems;
+    if(item.id === 'recycle'){
+      menuItems = [
+        {label:'Open', icon:'fas fa-folder-open', action:'open_recycle'},
+        {label:'Empty Recycle Bin', icon:'fas fa-trash', action:'empty_recycle'},
+        {separator:true},
+        {label:'Properties', icon:'fas fa-info-circle', action:'props'},
+      ];
+    } else {
+      menuItems = [
+        {label:'Open', icon:'fas fa-folder-open', action:'open_' + item.id},
+        {separator:true},
+        {label:'Rename', icon:'fas fa-edit', action:'rename'},
+        {label:'Delete', icon:'fas fa-trash-alt', action:'delete_icon'},
+        {separator:true},
+        {label:'Properties', icon:'fas fa-info-circle', action:'props'},
+      ];
+    }
+    showContextMenu(e.clientX, e.clientY, menuItems);
+    setTimeout(function(){
+      $contextMenu.querySelectorAll('.ctx-item').forEach(function(ci){
+        ci.addEventListener('click', function(){
+          var act = ci.dataset.action;
+          hideContextMenu();
+          if(act === 'open_recycle' || act === 'open_' + item.id) openApp(item.id);
+          if(act === 'empty_recycle'){
+            showModal('Permanently delete all items in Recycle Bin?', function(){
+              recycleBin.length = 0;
+              updateRecycleBinIcon();
+            });
+          }
+          if(act === 'delete_icon'){
+            recycleBin.push({name:item.name, icon:item.icon, deleted:new Date().toLocaleDateString()});
+            updateRecycleBinIcon();
+          }
+        });
+      });
+    }, 10);
+  });
+  $desktopIcons.appendChild(el);
+});
+
+/* ---- WIN+R RUN DIALOG ---- */
+var $runDialog = document.getElementById('runDialog');
+var $runInput = document.getElementById('runInput');
+var $runOk = document.getElementById('runOk');
+var $runCancel = document.getElementById('runCancel');
+
+function openRunDialog(){
+  closeAllPanels();
+  $runDialog.classList.add('visible');
+  $runInput.value = '';
+  setTimeout(function(){ $runInput.focus(); }, 50);
+}
+function closeRunDialog(){ $runDialog.classList.remove('visible'); }
+
+$runCancel.addEventListener('click', closeRunDialog);
+$runOk.addEventListener('click', function(){ executeRun(); });
+$runInput.addEventListener('keydown', function(e){
+  if(e.key === 'Enter') executeRun();
+  if(e.key === 'Escape') closeRunDialog();
+});
+
+function executeRun(){
+  var cmd = $runInput.value.trim().toLowerCase();
+  closeRunDialog();
+  if(!cmd) return;
+  var runMap = {
+    'explorer':'explorer', 'notepad':'notepad', 'calc':'calc', 'calculator':'calc',
+    'cmd':'terminal', 'powershell':'terminal', 'terminal':'terminal',
+    'edge':'edge', 'msedge':'edge', 'browser':'edge',
+    'settings':'settings', 'ms-settings':'settings',
+    'mail':'mail', 'outlook':'mail',
+    'mspaint':'paint', 'paint':'paint',
+    'photos':'photos', 'camera':'camera',
+  };
+  if(runMap[cmd]){
+    openApp(runMap[cmd]);
+  } else {
+    openApp('terminal');
+  }
+}
+
+/* ---- WORKSPACE PRESETS ---- */
+var $workspaceSwitcher = document.getElementById('workspaceSwitcher');
+var $workspaceCards = document.getElementById('workspaceCards');
+var currentWorkspace = 'default';
+
+var workspaces = [
+  {id:'default', name:'Default', icon:'fas fa-desktop', color:'var(--accent)', desc:'Standard desktop', apps:[]},
+  {id:'dev', name:'Development', icon:'fas fa-code', color:'var(--tile-green)', desc:'IDE + Terminal + Explorer', apps:['terminal','explorer','notepad']},
+  {id:'office', name:'Office', icon:'fas fa-briefcase', color:'var(--tile-blue)', desc:'Mail + Calendar + Edge', apps:['mail','calendar','edge']},
+  {id:'creative', name:'Creative', icon:'fas fa-palette', color:'var(--tile-purple)', desc:'Photos + Paint + Music', apps:['photos','paint','music']},
+  {id:'gaming', name:'Gaming', icon:'fab fa-xbox', color:'var(--tile-green)', desc:'Xbox + Store', apps:['xbox','store']},
+];
+
+function buildWorkspaceCards(){
+  var html = '';
+  workspaces.forEach(function(ws){
+    html += '<div class="workspace-card' + (ws.id === currentWorkspace ? ' active' : '') + '" data-ws="' + ws.id + '" style="background:' + ws.color + '">';
+    html += '<i class="' + ws.icon + '"></i><span>' + ws.name + '</span><small>' + ws.desc + '</small></div>';
+  });
+  $workspaceCards.innerHTML = html;
+  $workspaceCards.querySelectorAll('.workspace-card').forEach(function(el){
+    el.addEventListener('click', function(){
+      switchWorkspace(el.dataset.ws);
+    });
+  });
+}
+
+function openWorkspaceSwitcher(){
+  closeAllPanels();
+  buildWorkspaceCards();
+  $workspaceSwitcher.classList.add('visible');
+}
+function closeWorkspaceSwitcher(){ $workspaceSwitcher.classList.remove('visible'); }
+
+$workspaceSwitcher.addEventListener('click', function(e){
+  if(e.target === $workspaceSwitcher) closeWorkspaceSwitcher();
+});
+
+function switchWorkspace(wsId){
+  closeWorkspaceSwitcher();
+  currentWorkspace = wsId;
+  var ids = windows.map(function(w){return w.id});
+  ids.forEach(function(id){ closeWindow(id); });
+  var ws = workspaces.find(function(w){return w.id === wsId});
+  if(ws && ws.apps.length > 0){
+    ws.apps.forEach(function(appId, i){
+      setTimeout(function(){ openApp(appId); }, i * 200);
+    });
+  }
+}
+
+/* ---- MAP NETWORK DRIVE ---- */
+var $mapDriveDialog = document.getElementById('mapDriveDialog');
+var networkDrives = [];
+
+function openMapDrive(){
+  closeAllPanels();
+  $mapDriveDialog.classList.add('visible');
+}
+function closeMapDrive(){ $mapDriveDialog.classList.remove('visible'); }
+
+document.getElementById('mapDriveCancel').addEventListener('click', closeMapDrive);
+document.getElementById('mapDriveOk').addEventListener('click', function(){
+  var letter = document.getElementById('mapDriveLetter').value;
+  var proto = document.getElementById('mapDriveProto').value;
+  var host = document.getElementById('mapDriveHost').value.trim();
+  var port = document.getElementById('mapDrivePort').value.trim();
+  var user = document.getElementById('mapDriveUser').value.trim();
+  var path = document.getElementById('mapDrivePath').value.trim();
+  if(!host){ return; }
+  networkDrives.push({
+    letter:letter, proto:proto, host:host, port:port, user:user, path:path,
+    name: letter + ' (' + proto.toUpperCase() + '://' + host + ')'
+  });
+  closeMapDrive();
+});
+
+/* ---- THEME / TASKBAR POSITION ---- */
+var themeState = {
+  taskbarPos: 'bottom',
+  aero: false,
+  accentColor: '#0078d4',
+  fontSize: 13,
+};
+
+function applyTheme(){
+  document.body.classList.remove('taskbar-left','taskbar-right');
+  if(themeState.taskbarPos === 'left') document.body.classList.add('taskbar-left');
+  else if(themeState.taskbarPos === 'right') document.body.classList.add('taskbar-right');
+  if(themeState.aero) document.body.classList.add('aero-enabled');
+  else document.body.classList.remove('aero-enabled');
+  document.documentElement.style.setProperty('--accent', themeState.accentColor);
+  document.documentElement.style.fontSize = themeState.fontSize + 'px';
+}
+
+/* ---- Patch Settings: add Theme Engine & Taskbar controls ---- */
+var _origBuildSettings = buildSettings;
+buildSettings = function(body){
+  _origBuildSettings(body);
+  var nav = body.querySelector('.settings-nav');
+  if(!nav) return;
+  var taskbarItem = document.createElement('div');
+  taskbarItem.className = 'settings-nav-item';
+  taskbarItem.innerHTML = '<i class="fas fa-columns"></i><span>Taskbar</span>';
+  nav.appendChild(taskbarItem);
+  var themeItem = document.createElement('div');
+  themeItem.className = 'settings-nav-item';
+  themeItem.innerHTML = '<i class="fas fa-paint-brush"></i><span>Themes</span>';
+  nav.appendChild(themeItem);
+
+  var content = body.querySelector('.settings-content');
+  taskbarItem.addEventListener('click', function(){
+    nav.querySelectorAll('.settings-nav-item').forEach(function(n){n.classList.remove('active')});
+    taskbarItem.classList.add('active');
+    content.innerHTML = '<h2>Taskbar</h2>' +
+      '<div class="settings-section"><h3>Taskbar Position</h3>' +
+        '<div class="settings-row"><label>Bottom</label><input type="radio" name="tbpos" value="bottom"' + (themeState.taskbarPos==='bottom'?' checked':'') + '></div>' +
+        '<div class="settings-row"><label>Left</label><input type="radio" name="tbpos" value="left"' + (themeState.taskbarPos==='left'?' checked':'') + '></div>' +
+        '<div class="settings-row"><label>Right</label><input type="radio" name="tbpos" value="right"' + (themeState.taskbarPos==='right'?' checked':'') + '></div>' +
+      '</div>' +
+      '<div class="settings-section"><h3>Aero Glass Effect</h3>' +
+        '<div class="settings-row"><label>Enable transparency</label><div class="toggle-switch' + (themeState.aero?' on':'') + '" id="aeroToggle" data-toggle></div></div>' +
+      '</div>';
+    content.querySelectorAll('input[name="tbpos"]').forEach(function(r){
+      r.addEventListener('change', function(){ themeState.taskbarPos = r.value; applyTheme(); });
+    });
+    var aeroT = content.querySelector('#aeroToggle');
+    if(aeroT) aeroT.addEventListener('click', function(){ aeroT.classList.toggle('on'); themeState.aero = aeroT.classList.contains('on'); applyTheme(); });
+  });
+
+  themeItem.addEventListener('click', function(){
+    nav.querySelectorAll('.settings-nav-item').forEach(function(n){n.classList.remove('active')});
+    themeItem.classList.add('active');
+    var colors = ['#0078d4','#e81123','#107c10','#ca5010','#881798','#008272','#f4c430','#6b3a2a','#e74c3c','#9b59b6','#1abc9c','#e67e22'];
+    var colorHtml = '';
+    colors.forEach(function(c){
+      colorHtml += '<div style="width:36px;height:36px;border-radius:4px;background:'+c+';cursor:pointer;border:2px solid '+(c===themeState.accentColor?'#fff':'transparent')+'" data-color="'+c+'"></div>';
+    });
+    content.innerHTML = '<h2>Themes</h2>' +
+      '<div class="settings-section"><h3>Accent Color</h3>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + colorHtml + '</div>' +
+      '</div>' +
+      '<div class="settings-section"><h3>Font Scaling</h3>' +
+        '<div class="settings-row"><label>Size: <span id="fontSizeVal">' + themeState.fontSize + 'px</span></label>' +
+          '<input type="range" min="11" max="18" value="' + themeState.fontSize + '" id="fontScaleSlider" style="width:150px">' +
+        '</div>' +
+      '</div>';
+    content.querySelectorAll('[data-color]').forEach(function(c){
+      c.addEventListener('click', function(){
+        themeState.accentColor = c.dataset.color;
+        applyTheme();
+        content.querySelectorAll('[data-color]').forEach(function(cc){ cc.style.borderColor = 'transparent'; });
+        c.style.borderColor = '#fff';
+      });
+    });
+    var fontSlider = content.querySelector('#fontScaleSlider');
+    if(fontSlider) fontSlider.addEventListener('input', function(){
+      themeState.fontSize = parseInt(fontSlider.value);
+      var label = content.querySelector('#fontSizeVal');
+      if(label) label.textContent = themeState.fontSize + 'px';
+      applyTheme();
+    });
+  });
+};
+
+/* ---- Enhanced keyboard shortcuts ---- */
+document.addEventListener('keydown', function(e){
+  if((e.metaKey || e.ctrlKey) && e.key === 'r'){ e.preventDefault(); openRunDialog(); }
+  if(e.ctrlKey && e.key === ' '){ e.preventDefault(); openSearch(); }
+  if(e.ctrlKey && e.key === 'Tab'){ e.preventDefault(); openWorkspaceSwitcher(); }
+  if(e.key === 'Escape'){
+    if($runDialog.classList.contains('visible')){ closeRunDialog(); return; }
+    if($workspaceSwitcher.classList.contains('visible')){ closeWorkspaceSwitcher(); return; }
+    if($mapDriveDialog.classList.contains('visible')){ closeMapDrive(); return; }
+  }
+});
+
+/* ---- Enhanced desktop context menu with new options ---- */
+$desktop.addEventListener('contextmenu', function(e){
+  if(e.target.closest('.desktop-icon') || e.target.closest('.window')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  showContextMenu(e.clientX, e.clientY, [
+    {label:'View', icon:'fas fa-eye', action:'view'},
+    {label:'Sort by', icon:'fas fa-sort', action:'sort'},
+    {label:'Refresh', icon:'fas fa-sync-alt', action:'refresh'},
+    {separator:true},
+    {label:'New', icon:'fas fa-plus', action:'new'},
+    {separator:true},
+    {label:'Open Terminal', icon:'fas fa-terminal', action:'terminal'},
+    {label:'Run... (Ctrl+R)', icon:'fas fa-play', action:'run'},
+    {label:'Workspaces (Ctrl+Tab)', icon:'fas fa-th-large', action:'workspaces'},
+    {label:'Map Network Drive...', icon:'fas fa-network-wired', action:'mapdrive'},
+    {separator:true},
+    {label:'Display settings', icon:'fas fa-desktop', action:'settings'},
+    {label:'Personalize', icon:'fas fa-palette', action:'settings'},
+  ]);
+  setTimeout(function(){
+    $contextMenu.querySelectorAll('.ctx-item').forEach(function(ci){
+      ci.addEventListener('click', function(){
+        var act = ci.dataset.action;
+        hideContextMenu();
+        if(act === 'settings') openApp('settings');
+        if(act === 'terminal') openApp('terminal');
+        if(act === 'run') openRunDialog();
+        if(act === 'workspaces') openWorkspaceSwitcher();
+        if(act === 'mapdrive') openMapDrive();
+      });
+    });
+  }, 10);
+});
+
+/* ---- Enhanced File Explorer with drives, git badges, network drives ---- */
+var _origBuildExplorer = buildExplorer;
+buildExplorer = function(body){
+  var drives = [
+    {name:'Local Disk (C:)', icon:'fas fa-hdd', type:'drive', free:'120 GB free of 500 GB'},
+    {name:'Data (D:)', icon:'fas fa-hdd', type:'drive', free:'340 GB free of 1 TB'},
+    {name:'OneDrive', icon:'fab fa-microsoft', type:'cloud'},
+  ];
+  networkDrives.forEach(function(nd){
+    drives.push({name:nd.name, icon:'fas fa-network-wired', type:'network'});
+  });
+
+  var folders = [
+    {name:'Desktop', icon:'fas fa-desktop', path:'C:\\Users\\User\\Desktop', files:[
+      {name:'New Document.txt', icon:'fas fa-file-alt', type:'doc'},
+      {name:'Wallpaper.png', icon:'fas fa-file-image', type:'img'},
+      {name:'Screenshot.png', icon:'fas fa-file-image', type:'img'},
+    ]},
+    {name:'Documents', icon:'fas fa-folder', path:'C:\\Users\\User\\Documents', files:[
+      {name:'Report.docx', icon:'fas fa-file-word', type:'doc'},
+      {name:'Budget.xlsx', icon:'fas fa-file-excel', type:'doc'},
+      {name:'Presentation.pptx', icon:'fas fa-file-powerpoint', type:'doc'},
+      {name:'Notes.txt', icon:'fas fa-file-alt', type:'doc'},
+      {name:'Project Plan.pdf', icon:'fas fa-file-pdf', type:'doc'},
+    ]},
+    {name:'Downloads', icon:'fas fa-download', path:'C:\\Users\\User\\Downloads', files:[
+      {name:'setup.exe', icon:'fas fa-file', type:'exe'},
+      {name:'archive.zip', icon:'fas fa-file-archive', type:'exe', isZip:true},
+      {name:'song.mp3', icon:'fas fa-file-audio', type:'img'},
+      {name:'video.mp4', icon:'fas fa-file-video', type:'img'},
+    ]},
+    {name:'Pictures', icon:'fas fa-images', path:'C:\\Users\\User\\Pictures', files:[
+      {name:'vacation_01.jpg', icon:'fas fa-file-image', type:'img'},
+      {name:'vacation_02.jpg', icon:'fas fa-file-image', type:'img'},
+      {name:'family.png', icon:'fas fa-file-image', type:'img'},
+    ]},
+    {name:'Projects', icon:'fas fa-code', path:'C:\\Users\\User\\Projects', git:'clean', files:[
+      {name:'my-app', icon:'fas fa-folder', type:'folder', git:'modified'},
+      {name:'website', icon:'fas fa-folder', type:'folder', git:'clean'},
+      {name:'scripts', icon:'fas fa-folder', type:'folder', git:'untracked'},
+      {name:'README.md', icon:'fas fa-file-alt', type:'doc'},
+      {name:'.gitignore', icon:'fas fa-file', type:'doc'},
+    ]},
+    {name:'Music', icon:'fas fa-music', path:'C:\\Users\\User\\Music', files:[
+      {name:'playlist.m3u', icon:'fas fa-file-audio', type:'img'},
+      {name:'track01.mp3', icon:'fas fa-file-audio', type:'img'},
+    ]},
+    {name:'Videos', icon:'fas fa-video', path:'C:\\Users\\User\\Videos', files:[
+      {name:'recording.mp4', icon:'fas fa-file-video', type:'img'},
+    ]},
+  ];
+
+  var currentView = 'thispc';
+  var currentFolder = null;
+
+  body.classList.add('explorer-body');
+  body.innerHTML =
+    '<div class="explorer-toolbar">' +
+      '<button id="expBack"><i class="fas fa-arrow-left"></i></button>' +
+      '<button id="expForward"><i class="fas fa-arrow-right"></i></button>' +
+      '<button id="expUp"><i class="fas fa-arrow-up"></i></button>' +
+      '<input class="explorer-address" id="expAddress" value="This PC">' +
+      '<button id="expZip" title="Compress to ZIP"><i class="fas fa-file-archive"></i></button>' +
+      '<button id="expMapDrive" title="Map Network Drive"><i class="fas fa-network-wired"></i></button>' +
+    '</div>' +
+    '<div class="explorer-content">' +
+      '<div class="explorer-sidebar" id="expSidebar"></div>' +
+      '<div class="explorer-files" id="expFiles"></div>' +
+    '</div>';
+
+  var sidebar = body.querySelector('#expSidebar');
+  var filesArea = body.querySelector('#expFiles');
+  var address = body.querySelector('#expAddress');
+
+  function renderSidebar(){
+    var html = '<div class="explorer-sidebar-item' + (currentView==='thispc'?' active':'') + '" data-view="thispc"><i class="fas fa-desktop"></i>This PC</div>';
+    folders.forEach(function(f, i){
+      html += '<div class="explorer-sidebar-item' + (currentView==='folder' && currentFolder===i?' active':'') + '" data-idx="' + i + '">';
+      html += '<i class="' + f.icon + '"></i>' + f.name + '</div>';
+    });
+    if(networkDrives.length > 0){
+      html += '<div style="padding:4px 16px;font-size:10px;color:#999;margin-top:8px">NETWORK</div>';
+      networkDrives.forEach(function(nd, i){
+        html += '<div class="explorer-sidebar-item" data-nd="' + i + '"><i class="fas fa-network-wired"></i>' + nd.letter + '</div>';
+      });
+    }
+    sidebar.innerHTML = html;
+    sidebar.querySelectorAll('.explorer-sidebar-item').forEach(function(el){
+      el.addEventListener('click', function(){
+        if(el.dataset.view === 'thispc'){
+          currentView = 'thispc'; currentFolder = null;
+          renderSidebar(); renderFiles(); address.value = 'This PC';
+        } else if(el.dataset.idx !== undefined){
+          currentView = 'folder';
+          currentFolder = parseInt(el.dataset.idx);
+          renderSidebar(); renderFiles();
+          address.value = folders[currentFolder].path;
+        }
+      });
+    });
+  }
+
+  function renderFiles(){
+    var html = '';
+    if(currentView === 'thispc'){
+      html += '<div style="grid-column:1/-1;font-size:12px;color:#888;font-weight:600;padding:4px 0">Devices and drives</div>';
+      drives.forEach(function(d){
+        html += '<div class="explorer-file type-exe" style="position:relative">';
+        html += '<i class="' + d.icon + '" style="color:#666"></i><span>' + d.name + '</span>';
+        if(d.free) html += '<span style="font-size:9px;color:#aaa">' + d.free + '</span>';
+        html += '</div>';
+      });
+      html += '<div style="grid-column:1/-1;font-size:12px;color:#888;font-weight:600;padding:4px 0;margin-top:8px">Folders</div>';
+      folders.forEach(function(f, i){
+        html += '<div class="explorer-file" data-folder="' + i + '" style="position:relative">';
+        html += '<i class="' + f.icon + '" style="color:#f4c430"></i><span>' + f.name + '</span>';
+        if(f.git){
+          html += '<div class="git-badge ' + f.git + '">' + (f.git==='clean'?'✓':f.git==='modified'?'M':'?') + '</div>';
+        }
+        html += '</div>';
+      });
+    } else {
+      var f = folders[currentFolder];
+      f.files.forEach(function(file){
+        var iconColor = file.type==='folder' ? '#f4c430' : (file.type==='doc' ? 'var(--accent)' : (file.type==='img' ? 'var(--tile-green)' : '#666'));
+        html += '<div class="explorer-file type-' + file.type + '" style="position:relative">';
+        html += '<i class="' + file.icon + '" style="color:' + iconColor + '"></i><span>' + file.name + '</span>';
+        if(file.git){
+          html += '<div class="git-badge ' + file.git + '">' + (file.git==='clean'?'✓':file.git==='modified'?'M':'?') + '</div>';
+        }
+        if(file.isZip){
+          html += '<span style="font-size:9px;color:#888;background:#f0f0f0;padding:1px 4px;border-radius:2px">ZIP</span>';
+        }
+        html += '</div>';
+      });
+    }
+    filesArea.innerHTML = html;
+    filesArea.querySelectorAll('[data-folder]').forEach(function(el){
+      el.addEventListener('dblclick', function(){
+        currentView = 'folder';
+        currentFolder = parseInt(el.dataset.folder);
+        renderSidebar(); renderFiles();
+        address.value = folders[currentFolder].path;
+      });
+    });
+  }
+
+  body.querySelector('#expBack').addEventListener('click', function(){
+    if(currentView === 'folder'){ currentView = 'thispc'; currentFolder = null; renderSidebar(); renderFiles(); address.value = 'This PC'; }
+  });
+  body.querySelector('#expUp').addEventListener('click', function(){
+    if(currentView === 'folder'){ currentView = 'thispc'; currentFolder = null; renderSidebar(); renderFiles(); address.value = 'This PC'; }
+  });
+  body.querySelector('#expZip').addEventListener('click', function(){
+    showModal('Compress selected items to archive.zip?<br><br><i style="color:#888;font-size:12px">(Simulated - would use JSZip in production)</i>', function(){});
+  });
+  body.querySelector('#expMapDrive').addEventListener('click', openMapDrive);
+
+  renderSidebar();
+  renderFiles();
+};
+
+/* ---- Universal Search: Apps + Files + Contacts + Web ---- */
+var FILES_INDEX = [
+  {name:'Report.docx', type:'file', icon:'fas fa-file-word'},
+  {name:'Budget.xlsx', type:'file', icon:'fas fa-file-excel'},
+  {name:'Presentation.pptx', type:'file', icon:'fas fa-file-powerpoint'},
+  {name:'Notes.txt', type:'file', icon:'fas fa-file-alt'},
+  {name:'vacation_01.jpg', type:'file', icon:'fas fa-file-image'},
+  {name:'archive.zip', type:'file', icon:'fas fa-file-archive'},
+];
+var CONTACTS_INDEX = [
+  {name:'John Smith', type:'contact', icon:'fas fa-user'},
+  {name:'Jane Doe', type:'contact', icon:'fas fa-user'},
+  {name:'Dev Team', type:'contact', icon:'fas fa-users'},
+];
+
+renderSearchResults = function(query){
+  var q = query.toLowerCase().trim();
+  if(!q){
+    $searchResults.innerHTML = '<div style="padding:20px;color:rgba(255,255,255,0.4);font-size:13px;text-align:center">Search apps, files, contacts &amp; web (Ctrl+Space)</div>';
+    return;
+  }
+  var html = '';
+  var appResults = APPS.filter(function(a){return a.name.toLowerCase().indexOf(q) !== -1});
+  if(appResults.length > 0){
+    html += '<div style="padding:4px 14px;font-size:11px;color:var(--accent);font-weight:600">APPS</div>';
+    appResults.forEach(function(app){
+      html += '<div class="search-result-item" data-app="' + app.id + '"><i class="' + app.icon + '"></i><span>' + app.name + '</span></div>';
+    });
+  }
+  var fileResults = FILES_INDEX.filter(function(f){return f.name.toLowerCase().indexOf(q) !== -1});
+  if(fileResults.length > 0){
+    html += '<div style="padding:4px 14px;font-size:11px;color:var(--tile-orange);font-weight:600;margin-top:8px">FILES</div>';
+    fileResults.forEach(function(f){
+      html += '<div class="search-result-item"><i class="' + f.icon + '" style="color:var(--tile-orange)"></i><span>' + f.name + '</span></div>';
+    });
+  }
+  var contactResults = CONTACTS_INDEX.filter(function(c){return c.name.toLowerCase().indexOf(q) !== -1});
+  if(contactResults.length > 0){
+    html += '<div style="padding:4px 14px;font-size:11px;color:var(--tile-purple);font-weight:600;margin-top:8px">CONTACTS</div>';
+    contactResults.forEach(function(c){
+      html += '<div class="search-result-item"><i class="' + c.icon + '" style="color:var(--tile-purple)"></i><span>' + c.name + '</span></div>';
+    });
+  }
+  html += '<div style="padding:4px 14px;font-size:11px;color:var(--tile-teal);font-weight:600;margin-top:8px">WEB</div>';
+  html += '<div class="search-result-item"><i class="fas fa-globe" style="color:var(--tile-teal)"></i><span>Search the web for &quot;' + query + '&quot;</span></div>';
+
+  $searchResults.innerHTML = html;
+  $searchResults.querySelectorAll('.search-result-item').forEach(function(el){
+    el.addEventListener('click', function(){
+      if(el.dataset.app){ openApp(el.dataset.app); }
+      closeSearch();
+    });
+  });
+};
+
+})();
+</script>
+</body>
+</html>
+
+<script src="capacitor-setup.js"></script>
+

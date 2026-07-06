@@ -1,0 +1,24 @@
+{
+  "name": "win10-launcher",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+  "@capacitor/android": "4.8.0",
+  "@capacitor/app": "4.1.1",
+  "@capacitor/cli": "4.8.0",
+  "@capacitor/core": "4.8.0",
+  "@capacitor/device": "4.1.0",
+  "@capacitor/filesystem": "4.1.4",
+  "@capacitor/haptics": "4.1.0",
+  "@capacitor/preferences": "4.0.1",
+  "@capacitor/splash-screen": "4.1.4",
+  "@capacitor/status-bar": "4.1.1"
+}
+}
